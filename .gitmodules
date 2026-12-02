@@ -1,0 +1,6 @@
+[submodule "plugins/architecture-principles"]
+	path = plugins/architecture-principles
+	url = https://github.com/nguyenvanphituoc/architecture-principles-plugin.git
+[submodule "plugins/shapeup-sdlc-plugin"]
+	path = plugins/shapeup-sdlc-plugin
+	url = https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin.git
