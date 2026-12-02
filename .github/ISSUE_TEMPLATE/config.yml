@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug or idea for shapeup-sdlc-plugin
+    url: https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin/issues/new/choose
+    about: Plugin bugs and features live in the plugin's own repository.
+  - name: Bug or idea for architecture-principles
+    url: https://github.com/nguyenvanphituoc/architecture-principles-plugin/issues/new/choose
+    about: Plugin bugs and features live in the plugin's own repository.
+  - name: Question or open-ended idea
+    url: https://github.com/nguyenvanphituoc/nvptuoc-marketplace/discussions
+    about: Anything that is not a concrete problem with the catalog.

@@ -1,0 +1,23 @@
+name: Install or catalog problem
+description: Adding the marketplace, installing or updating fails, or a listed version is wrong
+labels: ["catalog"]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin (if one)
+      placeholder: architecture-principles
+  - type: input
+    id: claude-version
+    attributes:
+      label: Claude Code version
+      description: Output of `claude --version`
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you ran and what happened
+      render: text
+    validations:
+      required: true

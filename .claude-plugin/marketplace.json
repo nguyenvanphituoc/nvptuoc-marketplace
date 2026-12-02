@@ -1,0 +1,19 @@
+{
+  "name": "nvptuoc-marketplace",
+  "owner": { "name": "Liberty Nguyen" },
+  "description": "ShapeUp SDLC and architecture principles plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "architecture-principles",
+      "source": { "source": "github", "repo": "nguyenvanphituoc/architecture-principles-plugin", "ref": "v0.1.0", "sha": "9c82d5c2d1798e73b6317d1e08655c2a86013386" },
+      "license": "MIT",
+      "description": "Coded architecture principle rules with per-stack profiles, plus a change workflow (CHG). Requires Node."
+    },
+    {
+      "name": "shapeup-sdlc-plugin",
+      "source": { "source": "github", "repo": "nguyenvanphituoc/shapeup-sdlc-plugin", "ref": "v6.0.1", "sha": "c652110fc0f8f2a6360e7cf6b2f0a8a19b3b05f7" },
+      "license": "MIT",
+      "description": "Shape Up SDLC harness."
+    }
+  ]
+}

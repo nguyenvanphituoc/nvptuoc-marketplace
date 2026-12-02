@@ -1,0 +1,36 @@
+name: Sync plugins
+on:
+  repository_dispatch: { types: [plugin-released] }
+  schedule: [{ cron: "0 1 * * *" }]
+  workflow_dispatch:
+concurrency: { group: sync-plugins, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.MARKETPLACE_APP_ID }}
+          private-key: ${{ secrets.MARKETPLACE_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v4
+        with: { submodules: true, token: "${{ steps.app.outputs.token }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: One pull request per plugin
+        env: { GH_TOKEN: "${{ steps.app.outputs.token }}" }
+        run: |
+          git config user.name "nvptuoc-marketplace-bot"
+          git config user.email "bot@users.noreply.github.com"
+          for name in $(node -p "require('./.claude-plugin/marketplace.json').plugins.filter(p=>typeof p.source==='object').map(p=>p.name).join(' ')"); do
+            git checkout -q main && git submodule update -q
+            line=$(node scripts/sync-plugins.mjs "$name") || { echo "sync failed for $name"; continue; }
+            [ -z "$line" ] && continue
+            tag=${line#* }
+            br="release/$name-$tag"
+            git checkout -q -b "$br"
+            git add -A
+            git commit -q -m "release($name): $tag"
+            git push -q origin "$br"
+            gh pr create --base main --head "$br" --title "release($name): $tag" --body "Pins $name to $tag. Release notes: https://github.com/$(node -p "require('./.claude-plugin/marketplace.json').plugins.find(p=>p.name==='$name').source.repo")/releases/tag/$tag"
+          done
