@@ -48,7 +48,7 @@ sequenceDiagram
     C->>C: Change, then run its tests and claude plugin validate . --strict
     C->>C: Try it: claude --plugin-dir .
     C->>P: Open a pull request
-    P->>P: CI runs; a maintainer reviews and merges
+    P->>P: CI runs, then a maintainer reviews and merges
     Note over P: Your change waits in main until the next release tag
     P-->>K: Release tag triggers the catalog update (automatic)
 ```
