@@ -40,6 +40,20 @@ claude plugin install architecture-principles@nvptuoc-marketplace
 
 The repositories are public, so no GitHub sign-in is needed.
 
+### Codex CLI and the ChatGPT desktop app
+
+`shapeup-sdlc-plugin` installs on Codex from release 6.1.0 on (Architecture Principles is Claude Code only for now):
+
+```bash
+codex plugin marketplace add nguyenvanphituoc/nvptuoc-marketplace
+```
+
+Then open `/plugins` in Codex (the Plugins directory in the ChatGPT desktop app), install `shapeup-sdlc-plugin`,
+start a new session, and review and trust the plugin's hooks (`/hooks`, or Settings › Hooks in the app). Codex
+reads [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json); it lists a plugin only at a release
+that carries a Codex manifest, pinned to the same tag and commit as the Claude catalog. ChatGPT on the web and the
+Codex IDE extension are not supported.
+
 > **Moving from the old marketplace?** If you added `nguyenvanphituoc/shapeup-sdlc-plugin` as a marketplace before, remove it first, then add this one:
 > `/plugin marketplace remove nvptuoc-marketplace`, then the commands above.
 
@@ -110,9 +124,11 @@ sequenceDiagram
 
 ```text
 .claude-plugin/marketplace.json   the catalog: one entry per plugin, pinned by tag and commit
+.agents/plugins/marketplace.json  the Codex catalog: the same pins, for plugins whose release carries a Codex manifest
 plugins/<name>/                   git submodule of each plugin, at the pinned commit
 scripts/sync-plugins.mjs          finds new plugin releases and updates the pins
-scripts/check-pins.mjs            checks tag, commit, submodule and version agree
+scripts/check-pins.mjs            checks tag, commit, submodule and version agree, in both catalogs
+scripts/codex-catalog.mjs         how a Codex entry is derived from a Claude pin
 .github/workflows/sync-plugins.yml   runs the sync on a release signal, daily, or by hand
 .github/workflows/ci.yml          validates the catalog on every pull request
 ```

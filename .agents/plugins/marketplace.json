@@ -1,0 +1,26 @@
+{
+  "name": "nvptuoc-marketplace",
+  "interface": {
+    "displayName": "nvptuoc marketplace"
+  },
+  "plugins": [
+    {
+      "name": "shapeup-sdlc-plugin",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin.git",
+        "ref": "v6.1.0",
+        "sha": "c7c038d6cc67466501239306c99d2dccd21b9568"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL",
+        "products": [
+          "codex",
+          "chatgpt"
+        ]
+      },
+      "category": "Coding"
+    }
+  ]
+}

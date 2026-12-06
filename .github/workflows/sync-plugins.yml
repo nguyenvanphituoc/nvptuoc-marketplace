@@ -26,11 +26,19 @@ jobs:
             git checkout -q main && git submodule update -q
             line=$(node scripts/sync-plugins.mjs "$name") || { echo "sync failed for $name"; continue; }
             [ -z "$line" ] && continue
-            tag=${line#* }
-            br="release/$name-$tag"
+            set -- $line; tag=$2; kind=${3:-}
+            if [ "$kind" = codex ]; then
+              br="catalog/$name-$tag-codex"; title="release($name): list $tag in the codex catalog"
+              body="Lists $name $tag, already pinned, in the Codex catalog."
+            else
+              br="release/$name-$tag"; title="release($name): $tag"
+              body="Pins $name to $tag. Release notes: https://github.com/$(node -p "require('./.claude-plugin/marketplace.json').plugins.find(p=>p.name==='$name').source.repo")/releases/tag/$tag"
+            fi
+            # A pull request for this change is already pushed: set the change aside instead of failing the run.
+            if git ls-remote --exit-code --heads origin "$br" >/dev/null; then echo "$br already pushed"; git stash push -q -u; continue; fi
             git checkout -q -b "$br"
             git add -A
-            git commit -q -m "release($name): $tag"
+            git commit -q -m "$title"
             git push -q origin "$br"
-            gh pr create --base main --head "$br" --title "release($name): $tag" --body "Pins $name to $tag. Release notes: https://github.com/$(node -p "require('./.claude-plugin/marketplace.json').plugins.find(p=>p.name==='$name').source.repo")/releases/tag/$tag"
+            gh pr create --base main --head "$br" --title "$title" --body "$body"
           done

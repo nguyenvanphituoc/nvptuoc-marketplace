@@ -16,4 +16,8 @@ jobs:
           npm install -g @anthropic-ai/claude-code
           claude --version >/dev/null 2>&1 || node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
       - run: claude plugin validate . --strict
+      # The submodule checkout is shallow and carries a tag only while the plugin's default branch still sits on
+      # the pinned commit; fetch the tags so the tag-to-sha check does not depend on that.
+      - name: Fetch plugin tags
+        run: git submodule foreach --quiet 'git fetch --quiet --depth=1 --tags origin'
       - run: node scripts/check-pins.mjs
