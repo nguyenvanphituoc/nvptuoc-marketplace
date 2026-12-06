@@ -1,7 +1,8 @@
 // For each github-sourced plugin: find the highest stable semver tag, and if it differs from the pin,
 // rewrite ref+sha in marketplace.json and move the submodule. One plugin per run: `node sync-plugins.mjs <name>`
 // or no argument for all. Prints one line per changed plugin: "<name> <tag>". Reads from GitHub every time;
-// it never trusts a dispatch payload. The Codex catalog (.agents/plugins/marketplace.json) follows the same pins.
+// it never trusts a dispatch payload. The Codex catalog (.agents/plugins/marketplace.json) follows the same pins;
+// when only its entry changed (the pin was already current), the line is "<name> <tag> codex".
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { CODEX_PATH, isCodexManifest, codexEntry, upsert } from "./codex-catalog.mjs";
@@ -29,8 +30,10 @@ const codexManifestAt = (repo, sha) => {
   return JSON.parse(Buffer.from(JSON.parse(res).content, "base64").toString());
 };
 const syncCodex = (p) => {
+  const before = JSON.stringify(codex.plugins);
   const m = codexManifestAt(p.source.repo, p.source.sha);
   upsert(codex, mk, p.name, isCodexManifest(m) && `v${m.version}` === p.source.ref ? codexEntry(p) : null);
+  return JSON.stringify(codex.plugins) !== before;
 };
 
 let failed = false;
@@ -39,7 +42,7 @@ for (const p of mk.plugins) {
   if (typeof s !== "object" || s.source !== "github" || (only && p.name !== only)) continue;
   const tags = gh(`repos/${s.repo}/tags`).map((t) => t.name).filter((n) => semver.test(n)).sort(cmp);
   const tag = tags.at(-1);
-  if (!tag || cmp(tag, s.ref) <= 0) { syncCodex(p); continue; }
+  if (!tag || cmp(tag, s.ref) <= 0) { if (syncCodex(p)) console.log(`${p.name} ${s.ref} codex`); continue; }
   const sha = gh(`repos/${s.repo}/commits/${tag}`).sha;
   const manifest = JSON.parse(Buffer.from(gh(`repos/${s.repo}/contents/.claude-plugin/plugin.json?ref=${sha}`).content, "base64").toString());
   if (`v${manifest.version}` !== tag) { console.error(`::error::${p.name}: tag ${tag} but plugin.json says ${manifest.version}; skipped`); failed = true; continue; }
