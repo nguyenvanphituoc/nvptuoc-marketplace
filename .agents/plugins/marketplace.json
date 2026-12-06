@@ -9,8 +9,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin.git",
-        "ref": "v6.1.0",
-        "sha": "c7c038d6cc67466501239306c99d2dccd21b9568"
+        "ref": "v6.1.1",
+        "sha": "41821328e75218183f7254ac453a9ba99bc271ac"
       },
       "policy": {
         "installation": "AVAILABLE",
