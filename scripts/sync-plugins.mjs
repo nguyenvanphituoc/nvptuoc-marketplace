@@ -43,7 +43,9 @@ for (const p of mk.plugins) {
   const tags = gh(`repos/${s.repo}/tags`).map((t) => t.name).filter((n) => semver.test(n)).sort(cmp);
   const tag = tags.at(-1);
   if (!tag || cmp(tag, s.ref) <= 0) { if (syncCodex(p)) console.log(`${p.name} ${s.ref} codex`); continue; }
-  const sha = gh(`repos/${s.repo}/commits/${tag}`).sha;
+  // Ask for the sha alone: the full commit carries every changed file's patch, and a large release commit is past
+  // what execFileSync buffers.
+  const sha = sh("gh", ["api", `repos/${s.repo}/commits/${tag}`, "-H", "Accept: application/vnd.github.sha"]);
   const manifest = JSON.parse(Buffer.from(gh(`repos/${s.repo}/contents/.claude-plugin/plugin.json?ref=${sha}`).content, "base64").toString());
   if (`v${manifest.version}` !== tag) { console.error(`::error::${p.name}: tag ${tag} but plugin.json says ${manifest.version}; skipped`); failed = true; continue; }
   s.ref = tag; s.sha = sha;
