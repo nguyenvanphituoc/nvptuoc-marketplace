@@ -22,9 +22,10 @@ jobs:
         run: |
           git config user.name "nvptuoc-marketplace-bot"
           git config user.email "bot@users.noreply.github.com"
+          failed=0
           for name in $(node -p "require('./.claude-plugin/marketplace.json').plugins.filter(p=>typeof p.source==='object').map(p=>p.name).join(' ')"); do
             git checkout -q main && git submodule update -q
-            line=$(node scripts/sync-plugins.mjs "$name") || { echo "sync failed for $name"; continue; }
+            line=$(node scripts/sync-plugins.mjs "$name") || { echo "::error::sync failed for $name"; failed=1; continue; }
             [ -z "$line" ] && continue
             set -- $line; tag=$2; kind=${3:-}
             if [ "$kind" = codex ]; then
@@ -42,3 +43,5 @@ jobs:
             git push -q origin "$br"
             gh pr create --base main --head "$br" --title "$title" --body "$body"
           done
+          # The other plugins are still synced; the run is red so a failure is seen, not left to the next release.
+          exit $failed
