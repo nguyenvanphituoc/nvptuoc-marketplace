@@ -103,6 +103,46 @@ h2{font-size:clamp(34px,5.4vw,76px);font-weight:700}
 .pipe .bar{position:absolute;left:8vw;right:8vw;bottom:9vh;height:2px;background:var(--line);z-index:3}
 .pipe .bar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transform-origin:0 50%;transform:scaleX(0)}
 
+
+/* story: idea -> verified, scrubbed */
+.story{position:relative;z-index:2;min-height:100svh;overflow:hidden}
+.story .inner{height:100svh;display:grid;grid-template-columns:minmax(260px,.8fr) 1.3fr;gap:clamp(20px,4vw,70px);align-items:center;max-width:1280px;margin:0 auto;padding:90px clamp(20px,4vw,56px) 60px;position:relative}
+.story .caps{position:relative;height:300px}
+.story .cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+.story .cap .n{font:500 12px var(--mono);letter-spacing:.16em;color:var(--acc)}
+.story .cap h3{font-size:clamp(32px,4.4vw,64px);font-weight:700;margin:14px 0 14px}
+.story .cap p{color:#aeb0c3;max-width:420px}
+.story .stagebox{position:relative;height:min(64vh,520px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),rgba(8,8,14,.8);backdrop-filter:blur(14px);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.55)}
+.story .stagebox::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(124,92,255,.18),transparent 55%);pointer-events:none}
+.story .chrome{position:absolute;top:0;left:0;right:0;display:flex;gap:7px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font:500 11px var(--mono);color:var(--mute);z-index:3;background:rgba(4,4,10,.6)}
+.story .chrome i{width:10px;height:10px;border-radius:50%;background:#2a2a38}
+.story .chrome b{margin-left:auto;font-weight:500;color:var(--acc)}
+.scene{position:absolute;inset:44px 0 0;padding:clamp(18px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:12px;font:400 13px/1.7 var(--mono)}
+.note{background:#f4f1b4;color:#262410;border-radius:6px;padding:26px;font:500 clamp(16px,1.8vw,22px)/1.45 var(--disp);max-width:460px;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:rotate(-2.5deg)}
+.chip{display:inline-block;font:500 11px var(--mono);padding:6px 11px;border-radius:99px;border:1px dashed rgba(255,255,255,.3);color:#c8cade;margin:4px 6px 0 0}
+.row2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.row2 .k{color:var(--acc);min-width:34px}
+.row2 .st{margin-left:auto;color:var(--mute)}
+.row2.ok .st,.ok{color:var(--acc)}
+.row2.bad{border-color:rgba(255,92,122,.5)}.row2.bad .st,.bad{color:var(--bad)}
+.code{background:#04040a;border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre;overflow:hidden}
+.code .ln{display:block}
+.stamp{align-self:flex-start;font:700 18px var(--disp);letter-spacing:.08em;border:3px solid;border-radius:10px;padding:6px 18px;transform:rotate(-6deg)}
+.stamp.f{color:var(--bad);border-color:var(--bad)}.stamp.p{color:var(--acc);border-color:var(--acc)}
+.big{font:700 clamp(30px,4vw,54px)/1 var(--disp);letter-spacing:-.03em}
+.receipts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.receipts div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(198,255,61,.04)}
+.receipts b{display:block;font:700 26px var(--disp);color:var(--acc)}
+.sdots{position:absolute;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:5}
+.sdots button{all:unset;cursor:pointer;width:10px;height:10px;border-radius:50%;border:1px solid var(--mute);transition:.3s}
+.sdots button.on{background:var(--acc);border-color:var(--acc);transform:scale(1.5)}
+.sprog{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.shint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.16em;color:var(--mute)}
+.story:not(.live) .inner{height:auto}.story:not(.live) .caps,.story:not(.live) .stagebox{height:auto}
+.story:not(.live) .cap,.story:not(.live) .scene{position:relative;inset:auto;margin-bottom:24px}
+.story:not(.live) .sdots,.story:not(.live) .shint{display:none}
+@media(max-width:860px){.story .inner{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding-top:80px;gap:14px}.story .caps{height:170px}.story .cap h3{font-size:30px;margin:8px 0}.sdots{display:none}.story .stagebox{height:56vh}}
+
 /* guarantees */
 .guar{padding:clamp(100px,16vh,200px) 0}
 .guar .intro{margin-bottom:70px;max-width:760px}
@@ -160,6 +200,7 @@ footer small{display:block;margin-top:50px;color:#5d5f73;font:400 12px var(--mon
   <a class="logo" href="#top"><i>▲</i>ShapeUp SDLC</a>
   <div class="links">
     <a href="#pipeline">Pipeline</a>
+    <a href="#story">Story</a>
     <a href="#guarantees">Guarantees</a>
     <a href="#gates">Gates</a>
     <a href="#install">Install</a>
@@ -216,6 +257,72 @@ footer small{display:block;margin-top:50px;color:#5d5f73;font:400 12px var(--mon
     <article class="stage"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 22a14 14 0 1 0 5-11M8 8v8h8"/></svg><div><div class="n">08 · LEARN</div><h3>Retro Ownership</h3><p>Lessons from the kernel's own records, filed as rules on probation. A rule steers craft; it never decides a gate.</p></div><span class="tag">retro</span></article>
   </div>
   <div class="bar"><i id="railbar"></i></div>
+</section>
+
+
+<section class="story" id="story">
+  <div class="inner">
+    <div class="caps">
+      <div class="cap"><div class="n">STEP 1 / 6 · IDEA</div><h3>Just an idea.</h3><p>Vague, unscoped, half a sentence. This is all a run starts from — nothing in it is verified yet.</p></div>
+      <div class="cap"><div class="n">STEP 2 / 6 · PLAN REVIEW</div><h3>Pinned to cases.</h3><p>The idea becomes requirements, each answering happy, boundary and invalid cases. A script refuses the plan if any case is missing.</p></div>
+      <div class="cap"><div class="n">STEP 3 / 6 · BUILD</div><h3>Fenced workers.</h3><p>Each slice is built under a write-whitelist. A write outside it is denied by a hook before it happens.</p></div>
+      <div class="cap"><div class="n">STEP 4 / 6 · T0 EVIDENCE</div><h3>Measured, not claimed.</h3><p>A slice counts as built only when its checks run and write an artifact — exit codes and captured output.</p></div>
+      <div class="cap"><div class="n">STEP 5 / 6 · VERDICT</div><h3>Fail. Fix. Pass.</h3><p>A skeptical judge grades the running app. Round 1 finds a bug at file:line; feedback re-enters the plan; round 2 passes.</p></div>
+      <div class="cap"><div class="n">STEP 6 / 6 · SHIP</div><h3>Verified result.</h3><p>Cut-list reviewed, signed off, lessons filed on probation. Every number below is backed by a file on disk.</p></div>
+    </div>
+    <div class="stagebox">
+      <div class="chrome"><i></i><i></i><i></i><span id="schrome">run · idea</span><b id="sround">round 1</b></div>
+
+      <div class="scene" data-s="0">
+        <div class="note">“Lorem ipsum dolor sit amet, consectetur adipiscing elit — sed do eiusmod tempor, dark mode?”</div>
+        <div><span class="chip">unscoped</span><span class="chip">no cases</span><span class="chip">unverified</span></div>
+      </div>
+
+      <div class="scene" data-s="1">
+        <div class="row2"><span class="k">R1</span>Settings screen has a theme toggle<span class="st">3 cases</span></div>
+        <div class="row2"><span class="k">R2</span>Choice persists across reloads<span class="st">3 cases</span></div>
+        <div class="row2"><span class="k">R3</span>Respects system preference by default<span class="st">3 cases</span></div>
+        <div class="row2 ok"><span class="k">✓</span>happy · boundary · invalid — all answered<span class="st">plan check</span></div>
+        <div class="stamp p">PLAN REVIEW ✓</div>
+      </div>
+
+      <div class="scene" data-s="2">
+        <div class="row2"><span class="k">S1</span>substrate: src/settings/**</div>
+        <div class="code"><span class="ln"><span class="m">+</span> export function toggleTheme(next) {</span><span class="ln"><span class="m">+</span>   document.documentElement.dataset.theme = next</span><span class="ln"><span class="m">+</span>   localStorage.setItem('theme', next)</span><span class="ln"><span class="m">+</span> }</span></div>
+        <div class="row2 bad"><span class="k">✗</span>edit src/billing/invoice.ts<span class="st">DENIED · outside substrate</span></div>
+        <div class="row2 ok"><span class="k">✓</span>edit src/settings/theme.ts<span class="st">permitted</span></div>
+      </div>
+
+      <div class="scene" data-s="3">
+        <div class="row2"><span class="k">t0</span>tsc --noEmit<span class="st ok">exit 0</span></div>
+        <div class="row2"><span class="k">t0</span>npm test -- theme<span class="st ok">exit 0</span></div>
+        <div class="row2"><span class="k">t0</span>lint src/settings<span class="st ok">exit 0</span></div>
+        <div class="code"><span class="ln">artifact → verdicts/S1.t0.json</span><span class="ln">sha256 → 9f3a…c41e · ran: true</span></div>
+        <div class="stamp p">BUILT · WITNESSED</div>
+      </div>
+
+      <div class="scene" data-s="4">
+        <div class="row2 bad"><span class="k">r1</span>R2 persistence · reload loses choice<span class="st">FAIL</span></div>
+        <div class="code"><span class="ln bad">bug  src/settings/theme.ts:14</span><span class="ln">     setItem runs after reload handler</span></div>
+        <div class="row2"><span class="k">↺</span>feedback → plan → round 2<span class="st">rebuild S1</span></div>
+        <div class="row2 ok"><span class="k">r2</span>R1 · R2 · R3 — 9 / 9 cases<span class="st">PASS</span></div>
+        <div class="stamp p">VERDICT · PASS</div>
+      </div>
+
+      <div class="scene" data-s="5">
+        <div class="big">Dark mode —<br><span style="color:var(--acc)">verified &amp; shipped.</span></div>
+        <div class="receipts">
+          <div><b>9/9</b>cases passed</div>
+          <div><b>2</b>T0 artifacts on disk</div>
+          <div><b>8/8</b>gates crossed</div>
+          <div><b>1</b>lesson · on probation</div>
+        </div>
+      </div>
+      <div class="sprog" id="sprog"></div>
+    </div>
+    <div class="sdots" id="sdots"><button aria-label="Step 1"></button><button aria-label="Step 2"></button><button aria-label="Step 3"></button><button aria-label="Step 4"></button><button aria-label="Step 5"></button><button aria-label="Step 6"></button></div>
+    <div class="shint">↑ SCROLL BACK AND FORWARD TO SCRUB ↓</div>
+  </div>
 </section>
 
 <section class="guar" id="guarantees">
@@ -446,6 +553,44 @@ if(!reduce){
   gsap.utils.toArray('.stage').forEach(el=>{
     gsap.from(el,{rotateY:-18,opacity:.25,scale:.92,ease:'none',scrollTrigger:{trigger:el,containerAnimation:railTween,start:'left 95%',end:'left 55%',scrub:true}});
   });
+
+  // story: idea -> verified, scroll-scrubbed (back and forward)
+  (function(){
+    const root=document.getElementById('story');
+    const scenes=gsap.utils.toArray('#story .scene'), caps=gsap.utils.toArray('#story .cap');
+    const dots=gsap.utils.toArray('#sdots button'), N=scenes.length, D=3;
+    root.classList.add('live');
+    gsap.set([...scenes,...caps],{autoAlpha:0});
+    const lab=['run · idea','run · plan.md','run · slice S1','run · verify t0','run · verdict','run · shipped'];
+    const tl=gsap.timeline({defaults:{ease:'power2.out'}});
+    scenes.forEach((sc,i)=>{
+      const t=i*D, kids=sc.children;
+      tl.fromTo(sc,{autoAlpha:0,y:40,scale:.97},{autoAlpha:1,y:0,scale:1,duration:.5},t)
+        .fromTo(caps[i],{autoAlpha:0,x:-30},{autoAlpha:1,x:0,duration:.5},t)
+        .fromTo(kids,{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.35,stagger:.22},t+.35);
+      if(i<N-1) tl.to(sc,{autoAlpha:0,y:-30,duration:.4,ease:'power2.in'},t+D-.45)
+                  .to(caps[i],{autoAlpha:0,x:30,duration:.4,ease:'power2.in'},t+D-.45);
+    });
+    // extra beats
+    tl.fromTo('[data-s="1"] .stamp',{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},1*D+1.6);
+    tl.fromTo('[data-s="3"] .stamp',{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},3*D+1.7);
+    tl.fromTo('[data-s="4"] .stamp',{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},4*D+1.8);
+    tl.fromTo('[data-s="2"] .code .ln',{autoAlpha:0,x:-10},{autoAlpha:1,x:0,duration:.2,stagger:.12},2*D+.6);
+    tl.fromTo('#story .note',{rotate:-9,scale:.85},{rotate:-2.5,scale:1,duration:.6,ease:'back.out(1.6)'},.1);
+    tl.set('#sround',{textContent:'round 1'},4*D+.3).set('#sround',{textContent:'round 2'},4*D+1.3).set('#sround',{textContent:'round 1'},4*D-.2);
+    tl.to({},{duration:.01},N*D-.01);
+    const st=ScrollTrigger.create({trigger:root,start:'top top',end:'+='+(innerHeight*N*1.1),pin:true,scrub:.7,animation:tl,invalidateOnRefresh:true,
+      onUpdate:s=>{
+        gsap.set('#sprog',{scaleX:s.progress});
+        const i=Math.min(N-1,Math.floor(s.progress*N*.9999));
+        dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+        document.getElementById('schrome').textContent=lab[i];
+      }});
+    dots.forEach((d,i)=>d.addEventListener('click',()=>{
+      const y=st.start+((i*D+D*.55)/(N*D))*(st.end-st.start);
+      lenis? lenis.scrollTo(y,{duration:1.2}) : window.scrollTo({top:y,behavior:'smooth'});
+    }));
+  })();
 
   // guarantee cards: scale back as next stacks
   const cards=gsap.utils.toArray('.card');
