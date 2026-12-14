@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShapeUp SDLC — Shape Up for coding agents, with gates they can't talk past</title>
+<meta name="description" content="A Claude Code plugin that runs a full Shape Up lifecycle — idea, pitch, build, evaluate, ship — with rules enforced by the runtime instead of asked for in a prompt.">
+<meta name="theme-color" content="#07070c">
+<meta property="og:title" content="ShapeUp SDLC">
+<meta property="og:description" content="Shape Up for coding agents — with gates the agent can't talk its way past.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307070c'/%3E%3Cpath d='M8 21l8-12 8 12z' fill='none' stroke='%23c6ff3d' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<!-- CDN: fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#07070c; --bg2:#0d0d16; --fg:#ecedf3; --mute:#8b8da1; --line:rgba(255,255,255,.09);
+  --acc:#c6ff3d; --acc2:#7c5cff; --bad:#ff5c7a;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --disp:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{overflow-x:hidden;line-height:1.6}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--acc);color:#000}
+
+#gl{position:fixed;inset:0;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--acc2),var(--acc));z-index:100}
+.cursor{position:fixed;top:0;left:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(198,255,61,.55);border-radius:50%;z-index:90;pointer-events:none;transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s;opacity:0}
+.cursor.big{width:70px;height:70px;margin:-35px 0 0 -35px;background:rgba(198,255,61,.12)}
+@media (hover:none){.cursor{display:none}}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,4vw,56px);mix-blend-mode:difference}
+nav .logo{font:700 18px var(--disp);letter-spacing:-.02em;display:flex;gap:10px;align-items:center}
+nav .logo i{width:22px;height:22px;border:2px solid #fff;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:11px}
+nav .links{display:flex;gap:28px;font:500 13px var(--mono);color:#fff}
+nav .links a{opacity:.75;transition:opacity .2s}nav .links a:hover{opacity:1}
+@media(max-width:720px){nav .links a:not(.gh){display:none}}
+
+section{position:relative;z-index:2}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.035em;line-height:1.02}
+h2{font-size:clamp(34px,5.4vw,76px);font-weight:700}
+.dim{color:var(--mute)}
+
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:center;padding-top:90px}
+.hero h1{font-size:clamp(46px,9.2vw,148px);font-weight:700;margin:22px 0 28px}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
+.hero h1 .line>span{display:inline-block;will-change:transform}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--acc),#6ee7ff 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{max-width:600px;font-size:clamp(16px,1.6vw,21px);color:#b9bbcc}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px;align-items:center}
+.btn{display:inline-flex;gap:10px;align-items:center;padding:15px 24px;border-radius:999px;font:600 14px 'Inter';border:1px solid var(--line);background:rgba(255,255,255,.04);backdrop-filter:blur(10px);transition:transform .25s,background .25s,border-color .25s}
+.btn:hover{border-color:var(--acc);background:rgba(198,255,61,.08)}
+.btn.primary{background:var(--acc);color:#07070c;border-color:var(--acc)}
+.btn.primary:hover{background:#d8ff74}
+.copy{font:500 13px var(--mono);cursor:pointer;color:#cfd1e0}
+.copy b{color:var(--acc);font-weight:500}
+.scrollhint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.2em;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollhint i{width:1px;height:46px;background:linear-gradient(var(--acc),transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* marquee */
+.marquee{border-block:1px solid var(--line);background:rgba(7,7,12,.72);backdrop-filter:blur(8px);overflow:hidden;padding:20px 0}
+.marquee .track{display:flex;gap:56px;width:max-content;font:700 clamp(20px,3vw,38px) var(--disp);letter-spacing:-.02em;white-space:nowrap}
+.marquee .track span{display:flex;gap:56px;align-items:center;color:#e8e9f3}
+.marquee .track span::after{content:"✦";color:var(--acc);font-size:.6em}
+.marquee .track span:nth-child(even){-webkit-text-stroke:1px #6b6d82;color:transparent}
+
+/* statement */
+.statement{padding:clamp(120px,22vh,260px) 0}
+.statement p{font:600 clamp(26px,4.2vw,58px) var(--disp);letter-spacing:-.03em;line-height:1.14;max-width:1050px}
+.statement p .w{opacity:.14;transition:none}
+.statement p .w.hl{color:var(--acc)}
+
+/* pipeline: horizontal pinned */
+.pipe{height:100svh;overflow:hidden;background:linear-gradient(180deg,transparent,rgba(13,13,22,.85) 12%,rgba(13,13,22,.85) 88%,transparent)}
+.pipe .head{position:absolute;top:clamp(80px,12vh,120px);left:0;right:0;z-index:3}
+.pipe .rail{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:36px;padding:0 8vw;will-change:transform}
+.stage{flex:0 0 clamp(280px,30vw,400px);height:min(52vh,440px);border:1px solid var(--line);border-radius:26px;padding:28px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));backdrop-filter:blur(14px);position:relative;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .3s,transform .4s;transform-style:preserve-3d;margin-top:70px}
+.stage:hover{border-color:rgba(198,255,61,.6)}
+.stage .n{font:500 12px var(--mono);color:var(--acc);letter-spacing:.14em}
+.stage h3{font-size:clamp(26px,2.6vw,38px);margin:14px 0 10px;font-weight:700}
+.stage p{font-size:14.5px;color:#a9abbe}
+.stage .tag{font:500 11px var(--mono);padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--mute);width:fit-content}
+.stage.gate .tag{color:var(--acc);border-color:rgba(198,255,61,.4)}
+.stage.fail{border-color:rgba(255,92,122,.4)}
+.stage .ico{position:absolute;right:22px;top:22px;width:44px;height:44px;opacity:.9}
+.pipe .bar{position:absolute;left:8vw;right:8vw;bottom:9vh;height:2px;background:var(--line);z-index:3}
+.pipe .bar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transform-origin:0 50%;transform:scaleX(0)}
+
+
+/* story: idea -> verified, scrubbed */
+.story{position:relative;z-index:2;min-height:100svh;overflow:hidden}
+.story .inner{height:100svh;display:grid;grid-template-columns:minmax(260px,.8fr) 1.3fr;gap:clamp(20px,4vw,70px);align-items:center;max-width:1280px;margin:0 auto;padding:90px clamp(20px,4vw,56px) 60px;position:relative}
+.story .caps{position:relative;height:300px}
+.story .cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+.story .cap .n{font:500 12px var(--mono);letter-spacing:.16em;color:var(--acc)}
+.story .cap h3{font-size:clamp(32px,4.4vw,64px);font-weight:700;margin:14px 0 14px}
+.story .cap p{color:#aeb0c3;max-width:420px}
+.story .stagebox{position:relative;height:min(64vh,520px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),rgba(8,8,14,.8);backdrop-filter:blur(14px);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.55)}
+.story .stagebox::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(124,92,255,.18),transparent 55%);pointer-events:none}
+.story .chrome{position:absolute;top:0;left:0;right:0;display:flex;gap:7px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font:500 11px var(--mono);color:var(--mute);z-index:3;background:rgba(4,4,10,.6)}
+.story .chrome i{width:10px;height:10px;border-radius:50%;background:#2a2a38}
+.story .chrome b{margin-left:auto;font-weight:500;color:var(--acc)}
+.scene{position:absolute;inset:44px 0 0;padding:clamp(18px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:12px;font:400 13px/1.7 var(--mono)}
+.note{background:#f4f1b4;color:#262410;border-radius:6px;padding:26px;font:500 clamp(16px,1.8vw,22px)/1.45 var(--disp);max-width:460px;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:rotate(-2.5deg)}
+.chip{display:inline-block;font:500 11px var(--mono);padding:6px 11px;border-radius:99px;border:1px dashed rgba(255,255,255,.3);color:#c8cade;margin:4px 6px 0 0}
+.row2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.row2 .k{color:var(--acc);min-width:34px}
+.row2 .st{margin-left:auto;color:var(--mute)}
+.row2.ok .st,.ok{color:var(--acc)}
+.row2.bad{border-color:rgba(255,92,122,.5)}.row2.bad .st,.bad{color:var(--bad)}
+.code{background:#04040a;border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre;overflow:hidden}
+.code .ln{display:block}
+.stamp{align-self:flex-start;font:700 18px var(--disp);letter-spacing:.08em;border:3px solid;border-radius:10px;padding:6px 18px;transform:rotate(-6deg)}
+.stamp.f{color:var(--bad);border-color:var(--bad)}.stamp.p{color:var(--acc);border-color:var(--acc)}
+.big{font:700 clamp(30px,4vw,54px)/1 var(--disp);letter-spacing:-.03em}
+.receipts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.receipts div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(198,255,61,.04)}
+.receipts b{display:block;font:700 26px var(--disp);color:var(--acc)}
+.sdots{position:absolute;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:5}
+.sdots button{all:unset;cursor:pointer;width:10px;height:10px;border-radius:50%;border:1px solid var(--mute);transition:.3s}
+.sdots button.on{background:var(--acc);border-color:var(--acc);transform:scale(1.5)}
+.sprog{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.shint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.16em;color:var(--mute)}
+.story:not(.live) .inner{height:auto}.story:not(.live) .caps,.story:not(.live) .stagebox{height:auto}
+.story:not(.live) .cap,.story:not(.live) .scene{position:relative;inset:auto;margin-bottom:24px}
+.story:not(.live) .sdots,.story:not(.live) .shint{display:none}
+@media(max-width:860px){.story .inner{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding-top:80px;gap:14px}.story .caps{height:170px}.story .cap h3{font-size:30px;margin:8px 0}.sdots{display:none}.story .stagebox{height:56vh}}
+
+
+.story .inner{grid-template-rows:auto 1fr;padding-top:74px}
+.story .dia{grid-column:1/-1}
+.story .dia svg{width:100%;height:clamp(130px,25vh,214px);display:block;color:#5d6078}
+.dia .nd rect{fill:rgba(255,255,255,.03);stroke:rgba(255,255,255,.16);stroke-width:1.2;transition:.4s}
+.dia .nd text{fill:#8b8da1;font:500 12.5px 'JetBrains Mono',monospace;transition:.4s}
+.dia .nd.ph1 rect{stroke:rgba(124,92,255,.55)}.dia .nd.ph2 rect{stroke:rgba(110,231,255,.5)}
+.dia .nd.done rect{stroke:rgba(198,255,61,.35);fill:rgba(198,255,61,.04)}
+.dia .nd.done text{fill:#c6c9da}
+.dia .nd.on rect{stroke:var(--acc);fill:rgba(198,255,61,.16);filter:drop-shadow(0 0 10px rgba(198,255,61,.55))}
+.dia .nd.on text{fill:#fff}
+.dia .ed{fill:none;stroke:currentColor;stroke-width:1.4;transition:.4s}
+.dia .ed.alt{stroke-dasharray:5 5;opacity:.7}
+.dia .ed.hot{stroke:var(--acc);color:var(--acc);opacity:1;stroke-width:2.2}
+.dia .ed.hotbad{stroke:var(--bad);color:var(--bad);opacity:1;stroke-width:2.2}
+.dia .el{fill:#6b6d82;font:500 10.5px 'JetBrains Mono',monospace}
+@media(max-width:860px){.story .dia{display:none}.story .inner{grid-template-rows:auto 1fr;padding-top:70px}}
+@media(min-width:861px){.story .stagebox{height:min(52vh,470px)}.scene{gap:8px;font-size:12.5px}.row2{padding:8px 12px}.story .caps{height:280px}}
+
+/* guarantees */
+.guar{padding:clamp(100px,16vh,200px) 0}
+.guar .intro{margin-bottom:70px;max-width:760px}
+.cards{display:grid;gap:0}
+.card{position:sticky;top:12vh;min-height:62vh;margin-bottom:6vh;border:1px solid var(--line);border-radius:30px;padding:clamp(28px,4vw,56px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center;background:var(--bg2);overflow:hidden;transform-origin:50% 0}
+.card:nth-child(1){top:11vh}.card:nth-child(2){top:13vh}.card:nth-child(3){top:15vh}.card:nth-child(4){top:17vh}
+.card .num{font:700 clamp(80px,12vw,180px) var(--disp);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(198,255,61,.55);letter-spacing:-.05em}
+.card h3{font-size:clamp(26px,3.2vw,44px);margin:18px 0 14px;font-weight:700}
+.card p{color:#aeb0c3;max-width:520px}
+.card .prev{margin-top:20px;font:500 12.5px var(--mono);color:var(--acc)}
+.card .prev::before{content:"→ Prevents: ";color:var(--mute)}
+.term{background:#04040a;border:1px solid var(--line);border-radius:16px;font:400 12.5px/1.75 var(--mono);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.term .bar2{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.term .bar2 i{width:10px;height:10px;border-radius:50%;background:#2a2a38}
+.term pre{padding:18px;white-space:pre-wrap;min-height:210px;color:#c8cade}
+.term .ok{color:var(--acc)}.term .no{color:var(--bad)}.term .m{color:#6c6f86}.term .p{color:#8fa4ff}
+.caret{display:inline-block;width:7px;height:14px;background:var(--acc);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(max-width:860px){.card{grid-template-columns:1fr;min-height:auto;position:relative;top:0!important}}
+
+/* gates */
+.gates{padding:clamp(80px,14vh,170px) 0}
+.gates .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:56px}
+.g{border:1px solid var(--line);border-radius:20px;padding:24px;background:rgba(13,13,22,.7);backdrop-filter:blur(10px);transition:border-color .3s,transform .3s;will-change:transform}
+.g:hover{border-color:var(--acc)}
+.g b{font:500 11px var(--mono);color:var(--acc);letter-spacing:.14em}
+.g h4{font:700 21px var(--disp);margin:10px 0 6px;letter-spacing:-.02em}
+.g p{font-size:14px;color:var(--mute)}
+
+/* quickstart */
+.qs{padding:clamp(80px,14vh,170px) 0;text-align:center}
+.qs .term{max-width:760px;margin:46px auto 0;text-align:left}
+.qs .term pre{min-height:150px;font-size:13.5px}
+.stats{display:flex;justify-content:center;gap:clamp(24px,6vw,90px);flex-wrap:wrap;margin-top:64px}
+.stats div b{display:block;font:700 clamp(44px,6vw,84px) var(--disp);letter-spacing:-.04em;background:linear-gradient(120deg,#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats div span{font:500 12px var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:70px 0 50px;background:rgba(7,7,12,.85);backdrop-filter:blur(10px)}
+footer .row{display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;align-items:flex-end}
+footer .big{font:700 clamp(40px,8vw,120px) var(--disp);letter-spacing:-.05em;line-height:.9}
+footer .col{display:flex;flex-direction:column;gap:8px;font:500 13px var(--mono);color:var(--mute)}
+footer .col a:hover{color:var(--acc)}
+footer small{display:block;margin-top:50px;color:#5d5f73;font:400 12px var(--mono)}
+
+@media (prefers-reduced-motion:reduce){.grain,.scrollhint i,.caret{animation:none}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="cursor" id="cursor"></div>
+<div class="grain"></div>
+<canvas id="gl"></canvas>
+
+<nav>
+  <a class="logo" href="#top"><i>▲</i>ShapeUp SDLC</a>
+  <div class="links">
+    <a href="#pipeline">Pipeline</a>
+    <a href="#story">Story</a>
+    <a href="#guarantees">Guarantees</a>
+    <a href="#gates">Gates</a>
+    <a href="#install">Install</a>
+    <a class="gh" href="https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow" data-fade>Claude Code plugin · v8.1.0 · MIT</div>
+    <h1>
+      <span class="line"><span>Shape Up for</span></span>
+      <span class="line"><span>coding agents.</span></span>
+      <span class="line"><span><em>Gates that hold.</em></span></span>
+    </h1>
+    <p class="lead" data-fade>Your agent says it's done. It isn't. ShapeUp SDLC runs a full lifecycle — idea → pitch → build → evaluate → ship — where the rules are enforced by the runtime, not asked for in a prompt.</p>
+    <div class="cta" data-fade>
+      <a class="btn primary" href="#install" data-magnet>Install in 3 lines →</a>
+      <a class="btn" href="https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin" target="_blank" rel="noopener" data-magnet>View source ↗</a>
+      <span class="copy" id="copy" role="button" tabindex="0" title="Copy"><b>$</b> /plugin marketplace add nguyenvanphituoc/nvptuoc-marketplace</span>
+    </div>
+  </div>
+  <div class="scrollhint">SCROLL<i></i></div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track" id="marquee">
+    <span>Shaping</span><span>Betting</span><span>Intake &amp; Config</span><span>Plan Review</span><span>Build</span><span>Round Close</span><span>Verdict</span><span>QA Edge Hunt</span><span>Cut-List Review</span><span>Ship Sign-off</span><span>Retro Ownership</span>
+    <span>Shaping</span><span>Betting</span><span>Intake &amp; Config</span><span>Plan Review</span><span>Build</span><span>Round Close</span><span>Verdict</span><span>QA Edge Hunt</span><span>Cut-List Review</span><span>Ship Sign-off</span><span>Retro Ownership</span>
+  </div>
+</div>
+
+<section class="statement">
+  <div class="wrap">
+    <p id="statement">Every framework in this category answers “the agent ignored the spec” with better prose. This one answers it with a runtime. A hook denies the write. A script refuses the plan. A run that left no receipt did not happen.</p>
+  </div>
+</section>
+
+<section class="pipe" id="pipeline">
+  <div class="head wrap">
+    <div class="eyebrow">One workflow</div>
+    <h2>From idea to ship.</h2>
+  </div>
+  <div class="rail" id="rail">
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 34L22 8l14 26z"/><path d="M15 26h14"/></svg><div><div class="n">00 · PHASE 1</div><h3>Shaping</h3><p>Set boundaries, find the elements, chase risks and rabbit holes. Output: shaping.md + breadboard.md.</p></div><span class="tag">/shapeup</span></article>
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="22" cy="22" r="14"/><path d="M22 12v10l7 4"/></svg><div><div class="n">01 · PHASE 2</div><h3>Betting</h3><p>The PO decides. A rejected pitch loops back to shaping. Nothing in the harness makes this call.</p></div><span class="tag">PO governance</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><rect x="8" y="8" width="28" height="28" rx="6"/><path d="M15 22l5 5 9-11"/></svg><div><div class="n">02 · GATE</div><h3>Intake &amp; Config</h3><p>Preflight: worker roster on disk, model floor met. A non-English pitch gets a verified English copy first.</p></div><span class="tag">/ship intake</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M10 6h18l8 8v24H10z"/><path d="M28 6v8h8M16 22h12M16 28h12"/></svg><div><div class="n">03 · GATE</div><h3>Plan Review</h3><p>One plan.md: requirements, five kinds of case each, flows, slices, risks. A script refuses a gap.</p></div><span class="tag">plan check</span></article>
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 30l10-10-10-10M22 34h14"/></svg><div><div class="n">04 · WORK</div><h3>Build</h3><p>Each slice gets a write-whitelist; a hook denies any edit outside it. One WorkOrder per worker.</p></div><span class="tag">task-executor</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="22" cy="22" r="14"/><path d="M22 13v9l6 4"/></svg><div><div class="n">05 · GATE</div><h3>Round Close</h3><p>Built means the T0 checks ran and wrote an artifact: exit codes and captured output.</p></div><span class="tag">T0 artifact</span></article>
+    <article class="stage gate fail"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#ff5c7a" stroke-width="2"><path d="M22 6l16 30H6z"/><path d="M22 18v9M22 31v1"/></svg><div><div class="n">06 · GATE</div><h3>Verdict</h3><p>One skeptical judge grades the running app. FAIL feeds back into the plan; absence of evidence is a FAIL.</p></div><span class="tag">spec-evaluator</span></article>
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="20" cy="20" r="11"/><path d="M28 28l10 10"/></svg><div><div class="n">07 · HUNT</div><h3>QA Edge Hunt</h3><p>After the first PASS, six lenses chase what the evaluation did not probe. Findings, never a verdict.</p></div><span class="tag">qa-edge-hunter</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 12h28M8 22h20M8 32h12"/></svg><div><div class="n">08 · GATE</div><h3>Cut-List Review</h3><p>Must-have census against the baseline, then the cut list. Also where an exhausted round budget lands.</p></div><span class="tag">/ship stop</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 28l10 8L38 10"/></svg><div><div class="n">09 · GATE</div><h3>Ship Sign-off</h3><p>Reads the census, the QA record and the models that ran, then ship or hold.</p></div><span class="tag">gate-agent</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 22a14 14 0 1 0 5-11M8 8v8h8"/></svg><div><div class="n">10 · GATE</div><h3>Retro Ownership</h3><p>Lessons from the kernel’s own records, filed on probation. A rule steers craft; it never decides a gate.</p></div><span class="tag">/retro</span></article>
+  </div>
+  <div class="bar"><i id="railbar"></i></div>
+</section>
+
+
+<section class="story" id="story">
+  <div class="inner">
+    <div class="dia"><svg viewBox="0 0 1120 214" role="img" aria-label="Workflow diagram: Shaping, Betting, Intake, Plan Review, Build, Round Close, Verdict, QA Edge Hunt, Cut-List Review, Ship Sign-off, Retro Ownership"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="currentColor"/></marker></defs><path class="ed" data-e="shaping-betting" d="M138 62H165" marker-end="url(#ah)"/><path class="ed" data-e="betting-intake" d="M301 62H328" marker-end="url(#ah)"/><path class="ed" data-e="intake-plan" d="M464 62H491" marker-end="url(#ah)"/><path class="ed" data-e="plan-build" d="M627 62H654" marker-end="url(#ah)"/><path class="ed" data-e="build-close" d="M790 62H817" marker-end="url(#ah)"/><path class="ed" data-e="close-verdict" d="M953 62H980" marker-end="url(#ah)"/><path class="ed" data-e="verdict-qa" d="M1048 84V146" marker-end="url(#ah)"/><path class="ed" data-e="qa-cut" d="M980 170H955" marker-end="url(#ah)"/><path class="ed" data-e="cut-ship" d="M817 170H792" marker-end="url(#ah)"/><path class="ed" data-e="ship-retro" d="M654 170H629" marker-end="url(#ah)"/><path class="ed alt" data-e="fail" d="M1048 40V16H559V38" marker-end="url(#ah)"/><path class="ed alt" data-e="reject" d="M233 84V116H70V86" marker-end="url(#ah)"/><path class="ed alt dash" data-e="budget" d="M722 84C722 118 860 112 860 146" marker-end="url(#ah)"/><text class="el" x="800" y="10" text-anchor="middle">FAIL: feedback into the plan</text><text class="el" x="1058" y="122">PASS</text><text class="el" x="150" y="130" text-anchor="middle">reject</text><text class="el" x="314" y="50" text-anchor="middle">bet</text><text class="el" x="750" y="112">round_budget exhausted</text><g class="nd ph1" data-id="shaping"><rect x="2" y="40" width="136" height="44" rx="12"/><text x="70" y="66" text-anchor="middle">Shaping</text></g><g class="nd ph2" data-id="betting"><rect x="165" y="40" width="136" height="44" rx="12"/><text x="233" y="66" text-anchor="middle">Betting · PO</text></g><g class="nd gt" data-id="intake"><rect x="328" y="40" width="136" height="44" rx="12"/><text x="396" y="66" text-anchor="middle">Intake &amp; Config</text></g><g class="nd gt" data-id="plan"><rect x="491" y="40" width="136" height="44" rx="12"/><text x="559" y="66" text-anchor="middle">Plan Review</text></g><g class="nd wk" data-id="build"><rect x="654" y="40" width="136" height="44" rx="12"/><text x="722" y="66" text-anchor="middle">Build round</text></g><g class="nd gt" data-id="close"><rect x="817" y="40" width="136" height="44" rx="12"/><text x="885" y="66" text-anchor="middle">Round Close</text></g><g class="nd gt" data-id="verdict"><rect x="980" y="40" width="136" height="44" rx="12"/><text x="1048" y="66" text-anchor="middle">Verdict</text></g><g class="nd gt" data-id="qa"><rect x="980" y="148" width="136" height="44" rx="12"/><text x="1048" y="174" text-anchor="middle">QA Edge Hunt</text></g><g class="nd gt" data-id="cut"><rect x="817" y="148" width="136" height="44" rx="12"/><text x="885" y="174" text-anchor="middle">Cut-List Review</text></g><g class="nd gt" data-id="ship"><rect x="654" y="148" width="136" height="44" rx="12"/><text x="722" y="174" text-anchor="middle">Ship Sign-off</text></g><g class="nd gt" data-id="retro"><rect x="491" y="148" width="136" height="44" rx="12"/><text x="559" y="174" text-anchor="middle">Retro Ownership</text></g></svg></div>
+    <div class="caps">
+      <div class="cap"><div class="n">STEP 1 / 9 · IDEA</div><h3>Just an idea.</h3><p>Vague, unscoped, half a sentence. Nothing in it is shaped, bet on or verified yet.</p></div>
+      <div class="cap"><div class="n">STEP 2 / 9 · PHASE 1 · SHAPING — SET BOUNDARIES</div><h3>Draw the boundaries.</h3><p>/shapeup shaping: a problem frame with an appetite, numbered requirements, the rabbit holes and the no-goes. The PO confirms before any shape is chosen.</p></div>
+      <div class="cap"><div class="n">STEP 3 / 9 · PHASE 1 · SHAPING — ELEMENTS &amp; RISKS</div><h3>Find the elements.</h3><p>/shapeup breadboarding wires places, affordances and slices; /shapeup spike resolves the unknowns. Output: shaping.md + breadboard.md.</p></div>
+      <div class="cap"><div class="n">STEP 4 / 9 · PHASE 2 · BETTING</div><h3>The PO bets.</h3><p>Nothing in the harness makes this call. A rejected pitch goes back to shaping; a bet opens the run.</p></div>
+      <div class="cap"><div class="n">STEP 5 / 9 · INTAKE &amp; CONFIG → PLAN REVIEW</div><h3>One plan, checked by script.</h3><p>/ship preflights the roster and model floor, then writes plan.md: each requirement answers five kinds of case. A plan with a gap is refused.</p></div>
+      <div class="cap"><div class="n">STEP 6 / 9 · BUILD → ROUND CLOSE</div><h3>Fenced, then witnessed.</h3><p>Each slice builds inside its write-whitelist. Round Close needs the T0 checks to have run and left an artifact on disk.</p></div>
+      <div class="cap"><div class="n">STEP 7 / 9 · VERDICT</div><h3>Fail. Feed back. Pass.</h3><p>One skeptical judge grades the running app. A FAIL travels back along case → requirement → slice, into the plan, and the next round fixes it.</p></div>
+      <div class="cap"><div class="n">STEP 8 / 9 · QA EDGE HUNT → CUT-LIST REVIEW</div><h3>Hunt, then cut.</h3><p>After the first PASS, six lenses chase what the evaluation did not probe — findings, never a verdict. The census compares against the baseline, not the ideal.</p></div>
+      <div class="cap"><div class="n">STEP 9 / 9 · SHIP SIGN-OFF → RETRO OWNERSHIP</div><h3>Shipped, with receipts.</h3><p>Sign-off reads the census, the QA record and the models that ran. The retro files lessons on probation. Every number is a file on disk.</p></div>
+    </div>
+    <div class="stagebox">
+      <div class="chrome"><i></i><i></i><i></i><span id="schrome">run · idea</span><b id="sround">round 1</b></div>
+      <div class="scene" data-s="0">
+        <div class="note">“Lorem ipsum dolor sit amet, consectetur adipiscing elit — sed do eiusmod tempor, dark mode?”</div>
+        <div><span class="chip">unshaped</span><span class="chip">no appetite</span><span class="chip">unverified</span></div>
+      </div>
+      <div class="scene" data-s="1">
+        <div class="row2 "><span class="k">S1</span>Problem · night-shift users can’t dim Settings<span class="st">frame</span></div>
+        <div class="row2 "><span class="k">⏱</span>Appetite · about 1 week<span class="st">set</span></div>
+        <div class="row2 "><span class="k">R1</span>Settings has a theme toggle · R2 choice persists<span class="st">R-list</span></div>
+        <div class="row2 "><span class="k">⚠</span>Rabbit holes · per-component theming, auto schedule<span class="st">listed</span></div>
+        <div class="row2 "><span class="k">✗</span>No-goes · email theming<span class="st">out of scope</span></div>
+        <div class="row2 ok"><span class="k">✓</span>R-list + rabbit holes confirmed<span class="st">confirmed</span></div>
+      </div>
+      <div class="scene" data-s="2">
+        <div class="code"><span class="ln"><span class="m">place</span> Settings screen</span><span class="ln"><span class="m">U1</span> theme toggle ──▶ <span class="m">N1</span> setTheme(next)</span><span class="ln"><span class="m">N1</span> ──▶ <span class="m">S1</span> localStorage['theme']</span><span class="ln"><span class="m">slices</span> 1 · fit check: every R mapped</span></div>
+        <div class="row2 ok"><span class="k">🔬</span>Spike · does prefers-color-scheme update live?<span class="st">resolved</span></div>
+        <div class="stamp p">KICKOFF-READY</div>
+        <div class="code"><span class="ln ok">shaping.md + breadboard.md written</span></div>
+      </div>
+      <div class="scene" data-s="3">
+        <div class="row2"><span class="k">📄</span>Pitch · Dark mode for Settings · appetite 1 week<span class="st">shaping.md</span></div>
+        <div class="row2"><span class="k">🧑</span>PO · Betting Table decides<span class="st">your call</span></div>
+        <div class="row2 bad"><span class="k">↩</span>reject<span class="st">back to shaping</span></div>
+        <div class="row2 ok"><span class="k">✓</span>bet<span class="st">open the run</span></div>
+        <div class="stamp p">BET ✓</div>
+      </div>
+      <div class="scene" data-s="4">
+        <div class="row2 ok"><span class="k">⚙</span>Intake &amp; Config · roster on disk · model floor met<span class="st">preflight</span></div>
+        <div class="row2 "><span class="k">REQ-1</span>Settings has a theme toggle<span class="st">5 cases</span></div>
+        <div class="row2 "><span class="k">REQ-2</span>Choice persists across reloads<span class="st">5 cases</span></div>
+        <div><span class="chip">happy</span><span class="chip">boundary</span><span class="chip">invalid</span><span class="chip">state</span><span class="chip">failure</span></div>
+        <div class="row2 "><span class="k">S1</span>slice · may write src/settings/**<span class="st">1 slice</span></div>
+        <div class="stamp p">PLAN REVIEW ✓</div>
+      </div>
+      <div class="scene" data-s="5">
+        <div class="code"><span class="ln"><span class="m">+</span> export function setTheme(next) {</span><span class="ln"><span class="m">+</span>   document.documentElement.dataset.theme = next</span><span class="ln"><span class="m">+</span>   localStorage.setItem('theme', next)</span><span class="ln"><span class="m">+</span> }</span></div>
+        <div class="row2 bad"><span class="k">✗</span>edit src/billing/invoice.ts<span class="st">DENIED · outside substrate</span></div>
+        <div class="row2 ok"><span class="k">t0</span>tsc · npm test · lint<span class="st">exit 0 · exit 0 · exit 0</span></div>
+        <div class="code"><span class="ln">artifact → t0/S1.json · sha256 9f3a…c41e</span></div>
+        <div class="stamp p">ROUND CLOSE ✓</div>
+      </div>
+      <div class="scene" data-s="6">
+        <div class="row2 bad"><span class="k">r1</span>REQ-2 · state case · reload loses choice<span class="st">FAIL</span></div>
+        <div class="code"><span class="ln bad">bug  src/settings/theme.ts:14</span><span class="ln">     setItem runs after the reload handler</span></div>
+        <div class="row2 "><span class="k">↺</span>FAIL → feedback into the plan → round 2<span class="st">slice S1</span></div>
+        <div class="row2 ok"><span class="k">r2</span>REQ-1 · REQ-2 — 10 / 10 cases<span class="st">PASS</span></div>
+        <div class="stamp p">VERDICT · PASS</div>
+      </div>
+      <div class="scene" data-s="7">
+        <div class="row2 "><span class="k">QA</span>6 lenses · rapid toggle flickers (repro attached)<span class="st">finding · no verdict</span></div>
+        <div class="row2 "><span class="k">∑</span>Census · findings, ledger, slices out of attempts<span class="st">vs baseline</span></div>
+        <div class="row2 "><span class="k">✂</span>Cut · scheduled auto-switch → next raw idea<span class="st">cut list</span></div>
+        <div class="row2 ok"><span class="k">✓</span>What is green ships<span class="st">ship</span></div>
+        <div class="stamp p">CUT-LIST ✓</div>
+      </div>
+      <div class="scene" data-s="8">
+        <div class="big">Dark mode —<br><span style="color:var(--acc)">verified &amp; shipped.</span></div>
+        <div class="receipts"><div><b>10/10</b>cases passed</div><div><b>1</b>T0 artifact on disk</div><div><b>8/8</b>gates crossed</div><div><b>1</b>lesson · on probation</div></div>
+        <div class="code"><span class="ln ok">REPORT.md frozen at Ship Sign-off</span></div>
+      </div>
+      <div class="sprog" id="sprog"></div>
+    </div>
+    <div class="sdots" id="sdots"><button aria-label="Step 1"></button><button aria-label="Step 2"></button><button aria-label="Step 3"></button><button aria-label="Step 4"></button><button aria-label="Step 5"></button><button aria-label="Step 6"></button><button aria-label="Step 7"></button><button aria-label="Step 8"></button><button aria-label="Step 9"></button></div>
+    <div class="shint">↑ SCROLL BACK AND FORWARD TO SCRUB ↓</div>
+  </div>
+</section>
+
+<section class="guar" id="guarantees">
+  <div class="wrap">
+    <div class="intro">
+      <div class="eyebrow">Four things a prompt can't promise</div>
+      <h2>True of a run here. Not true of a prompt-based harness.</h2>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div><div class="num">01</div><h3>No order, no action.</h3><p>Every dispatch carries a schema-validated WorkOrder. A PreToolUse hook hard-denies the call when it is missing or malformed — the tool call never reaches the worker.</p><div class="prev">an agent inventing its own brief, then reporting against it</div></div>
+        <div class="term"><div class="bar2"><i></i><i></i><i></i></div><pre data-type="01"></pre></div>
+      </article>
+      <article class="card">
+        <div><div class="num">02</div><h3>Progress is measured.</h3><p>A slice is built only when <code>verify t0</code> runs its checks and writes an artifact: exit code, captured output, whether it ran at all. The evaluator must cite it.</p><div class="prev">“done” asserted with nothing behind it</div></div>
+        <div class="term"><div class="bar2"><i></i><i></i><i></i></div><pre data-type="02"></pre></div>
+      </article>
+      <article class="card">
+        <div><div class="num">03</div><h3>Parallel, not colliding.</h3><p>Each slice gets a write-whitelist enforced by a hook, and the loop alone applies every ledger change. One writer, many builders.</p><div class="prev">two executors rewriting one file, one's work vanishing</div></div>
+        <div class="term"><div class="bar2"><i></i><i></i><i></i></div><pre data-type="03"></pre></div>
+      </article>
+      <article class="card">
+        <div><div class="num">04</div><h3>It learns — on probation.</h3><p>Lessons come from the kernel's own records. A filed lesson is one rule on probation: promoted only when later runs show its failure class staying away.</p><div class="prev">a lesson that is only the loop's own say-so</div></div>
+        <div class="term"><div class="bar2"><i></i><i></i><i></i></div><pre data-type="04"></pre></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="gates" id="gates">
+  <div class="wrap">
+    <div class="eyebrow">Eight gates</div>
+    <h2>Answered by evidence first.<br><span class="dim">By a gate agent second.</span></h2>
+    <div class="grid" id="gategrid">
+      <div class="g"><b>G1</b><h4>Intake &amp; Config</h4><p>Pitch becomes English, glossary persisted, run opens.</p></div>
+      <div class="g"><b>G2</b><h4>Plan Review</h4><p>Cases, flows, slices — checked by script.</p></div>
+      <div class="g"><b>G3</b><h4>Round Close</h4><p>No green slice, no crossing.</p></div>
+      <div class="g"><b>G4</b><h4>Verdict</h4><p>One judge, once per build round.</p></div>
+      <div class="g"><b>G5</b><h4>QA Edge Hunt</h4><p>Explore what nobody probed. Never blocks ship.</p></div>
+      <div class="g"><b>G6</b><h4>Cut-List Review</h4><p>Hammer it down to must-haves.</p></div>
+      <div class="g"><b>G7</b><h4>Ship Sign-off</h4><p>Decision log read, answer recorded.</p></div>
+      <div class="g"><b>G8</b><h4>Retro Ownership</h4><p>file or skip — the kernel narrows it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="qs" id="install">
+  <div class="wrap">
+    <div class="eyebrow">Quickstart</div>
+    <h2>Three lines. Then unattended.</h2>
+    <div class="term"><div class="bar2"><i></i><i></i><i></i></div><pre id="qsterm"></pre></div>
+    <div class="cta" style="justify-content:center">
+      <a class="btn primary" href="https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin#quickstart" target="_blank" rel="noopener" data-magnet>Read the quickstart ↗</a>
+      <a class="btn" href="https://github.com/nguyenvanphituoc/nvptuoc-marketplace" target="_blank" rel="noopener" data-magnet>Marketplace repo ↗</a>
+    </div>
+    <div class="stats">
+      <div><b data-count="9">0</b><span>Skills &amp; agents</span></div>
+      <div><b data-count="8">0</b><span>Gates</span></div>
+      <div><b data-count="1">0</b><span>Workflow</span></div>
+      <div><b data-count="0">0</b><span>Trust-me claims</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div class="big">Ship it<br><span style="color:var(--acc)">for real.</span></div>
+      <div class="col">
+        <a href="https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin" target="_blank" rel="noopener">shapeup-sdlc-plugin ↗</a>
+        <a href="https://github.com/nguyenvanphituoc/nvptuoc-marketplace" target="_blank" rel="noopener">nvptuoc-marketplace ↗</a>
+        <a href="https://github.com/nguyenvanphituoc/architecture-principles-plugin" target="_blank" rel="noopener">architecture-principles ↗</a>
+        <a href="https://github.com/nguyenvanphituoc/shapeup-sdlc-plugin/blob/main/docs/quickstart.md" target="_blank" rel="noopener">Docs ↗</a>
+      </div>
+    </div>
+    <small>MIT licensed · Claude Code is the supported harness; Codex CLI and the ChatGPT desktop app install it as a plugin too.</small>
+  </div>
+</footer>
+
+<!-- CDN: motion + 3D -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasGSAP = !!(window.gsap && window.ScrollTrigger);
+
+/* ---------- copy ---------- */
+const copy = document.getElementById('copy');
+copy.addEventListener('click',()=>{
+  navigator.clipboard?.writeText('/plugin marketplace add nguyenvanphituoc/nvptuoc-marketplace');
+  const o=copy.innerHTML; copy.textContent='✓ copied'; setTimeout(()=>copy.innerHTML=o,1400);
+});
+
+/* ---------- terminals (work even without GSAP) ---------- */
+const scripts = {
+ '01': [['p','$ '],['t','dispatch task-executor --order <none>\n'],['no','✗ DENIED by sandbox-guard\n'],['m','  no WorkOrder on this call.\n  the tool never reached the worker.\n\n'],['p','$ '],['t','dispatch task-executor --order orders/S1.json\n'],['ok','✓ order valid · receipt written']],
+ '02': [['p','$ '],['t','verify t0 --slice S1\n'],['m','  tsc --noEmit ......... '],['ok','exit 0\n'],['m','  npm test ............. '],['ok','exit 0\n'],['m','  artifact: verdicts/S1.t0.json\n'],['ok','✓ built (witnessed)\n'],['m','  worker said "done" → counts for 0']],
+ '03': [['m','S1 substrate: src/cart/**\n'],['m','S2 substrate: src/pay/**\n\n'],['p','S2 › '],['t','edit src/cart/total.ts\n'],['no','✗ outside substrate — denied\n'],['p','S2 › '],['t','edit src/pay/charge.ts\n'],['ok','✓ permitted']],
+ '04': [['m','lesson L-017 · cites 3 ledger rows\n'],['m','failure class recurred · cost 1 attempt\n'],['p','gate-agent › '],['t','file\n'],['ok','✓ rule filed — status: probation\n'],['m','  promote after N runs w/o recurrence\n  expire if class has no base rate']]
+};
+function typeInto(el,seq,done){
+  el.textContent=''; let i=0;
+  const caret=document.createElement('span'); caret.className='caret';
+  (function step(){
+    if(i>=seq.length){ el.appendChild(caret); done&&done(); return; }
+    const [k,txt]=seq[i++];
+    const span=document.createElement('span'); if(k!=='t') span.className=k; el.insertBefore(span,caret.parentNode?caret:null);
+    let c=0; const speed = k==='t'?26:5;
+    (function ch(){ span.textContent=txt.slice(0,++c); if(c<txt.length) setTimeout(ch,reduce?0:speed); else setTimeout(step,reduce?0:(k==='t'?160:40)); })();
+  })();
+}
+const qsLines=[['p','$ '],['t','/plugin marketplace add nguyenvanphituoc/nvptuoc-marketplace\n'],['p','$ '],['t','/plugin install shapeup-sdlc-plugin@nvptuoc-marketplace\n'],['p','$ '],['t','/shapeup-sdlc-plugin:ship "add dark mode to the settings screen"\n'],['m','\n▸ plan written · gates crossed 1/8 …\n'],['ok','▸ you read the decision log afterwards.']];
+function armTerm(el,seq){
+  let fired=false;
+  const go=()=>{ if(fired) return; fired=true; typeInto(el,seq); };
+  if('IntersectionObserver' in window){
+    new IntersectionObserver((e,ob)=>{ if(e[0].isIntersecting){ go(); ob.disconnect(); } },{threshold:.45}).observe(el);
+  } else go();
+}
+document.querySelectorAll('pre[data-type]').forEach(p=>armTerm(p,scripts[p.dataset.type]));
+armTerm(document.getElementById('qsterm'),qsLines);
+
+/* ---------- counters (fallback without GSAP) ---------- */
+document.querySelectorAll('[data-count]').forEach(el=>{ if(!hasGSAP) el.textContent=el.dataset.count; });
+
+/* ---------- THREE background ---------- */
+let scrollP=0, mx=0, my=0;
+(function(){
+  if(!window.THREE) return;
+  const canvas=document.getElementById('gl');
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }catch(e){ return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x07070c,.035);
+  const cam=new THREE.PerspectiveCamera(60,1,.1,200); cam.position.z=6;
+
+  // particle tunnel of rings
+  const N=5200, pos=new Float32Array(N*3), col=new Float32Array(N*3), seed=new Float32Array(N);
+  const c1=new THREE.Color('#c6ff3d'), c2=new THREE.Color('#7c5cff'), c3=new THREE.Color('#6ee7ff');
+  for(let i=0;i<N;i++){
+    const a=Math.random()*Math.PI*2, r=3+Math.random()*9, z=-Math.random()*120;
+    pos[i*3]=Math.cos(a)*r; pos[i*3+1]=Math.sin(a)*r; pos[i*3+2]=z; seed[i]=Math.random();
+    const m=Math.random(); const c=m<.18?c1:(m<.5?c3:c2);
+    col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.07,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+  scene.add(pts);
+
+  // wire gates along the path
+  const gateGroup=new THREE.Group(); scene.add(gateGroup);
+  for(let i=0;i<8;i++){
+    const m=new THREE.Mesh(new THREE.TorusGeometry(2.4,.012,8,64),new THREE.MeshBasicMaterial({color:i%2?0x7c5cff:0xc6ff3d,transparent:true,opacity:.7}));
+    m.position.z=-8-i*13; gateGroup.add(m);
+    const h=new THREE.Mesh(new THREE.OctahedronGeometry(.45),new THREE.MeshBasicMaterial({color:0xc6ff3d,wireframe:true,transparent:true,opacity:.55}));
+    h.position.set(0,0,m.position.z); gateGroup.add(h);
+  }
+
+  function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+  addEventListener('resize',resize); resize();
+  addEventListener('pointermove',e=>{ mx=(e.clientX/innerWidth-.5)*2; my=(e.clientY/innerHeight-.5)*2; },{passive:true});
+
+  let camZ=6, t=0; const clock=new THREE.Clock();
+  (function loop(){
+    requestAnimationFrame(loop);
+    const dt=Math.min(clock.getDelta(),.05); t+=dt;
+    const target = 6 - scrollP*92;          // fly through the gates as you scroll
+    camZ += (target-camZ)*Math.min(1,dt*3);
+    cam.position.z=camZ;
+    cam.position.x += (mx*1.1-cam.position.x)*dt*2;
+    cam.position.y += (-my*.8-cam.position.y)*dt*2;
+    cam.rotation.z = Math.sin(t*.2)*.04 + scrollP*1.2;
+    pts.rotation.z = t*.015;
+    gateGroup.children.forEach((o,i)=>{ if(o.geometry.type==='OctahedronGeometry'){ o.rotation.x=t*.8+i; o.rotation.y=t*.6; } else o.rotation.z=t*.1*(i%2?1:-1); });
+    renderer.render(scene,cam);
+  })();
+})();
+
+/* ---------- smooth scroll + GSAP ---------- */
+if(!hasGSAP){ document.querySelectorAll('#statement').forEach(()=>{}); return; }
+gsap.registerPlugin(ScrollTrigger);
+
+let lenis=null;
+if(window.Lenis && !reduce){
+  lenis=new Lenis({duration:1.15,smoothWheel:true});
+  lenis.on('scroll',ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  const el=document.querySelector(a.getAttribute('href')); if(!el) return; e.preventDefault();
+  lenis? lenis.scrollTo(el,{offset:0}) : el.scrollIntoView({behavior:'smooth'});
+}));
+
+// progress bar + 3D scroll value
+ScrollTrigger.create({start:0,end:'max',onUpdate:s=>{ scrollP=s.progress; gsap.set('#progress',{scaleX:s.progress}); }});
+
+if(!reduce){
+  // hero intro
+  const tl=gsap.timeline({delay:.15});
+  tl.from('.hero h1 .line>span',{yPercent:115,rotate:3,duration:1.2,ease:'power4.out',stagger:.12})
+    .from('[data-fade]',{y:26,opacity:0,duration:.9,ease:'power3.out',stagger:.1},'-=.7')
+    .from('nav',{y:-30,opacity:0,duration:.8,ease:'power3.out'},'-=.8');
+  gsap.to('.hero .wrap',{yPercent:-14,opacity:.0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+  // marquee (speed reacts to scroll velocity)
+  const mq=document.getElementById('marquee');
+  const loopTween=gsap.to(mq,{xPercent:-50,duration:38,ease:'none',repeat:-1});
+  ScrollTrigger.create({onUpdate:s=>{ const v=Math.min(Math.abs(s.getVelocity())/450,6); gsap.to(loopTween,{timeScale:1+v,duration:.3,overwrite:true}); }});
+  ScrollTrigger.addEventListener('scrollEnd',()=>gsap.to(loopTween,{timeScale:1,duration:1.2,overwrite:true}));
+
+  // statement word reveal
+  const st=document.getElementById('statement');
+  const hlWords=['runtime.','denies','refuses','did','not','happen.'];
+  st.innerHTML=st.textContent.split(' ').map(w=>`<span class="w${hlWords.includes(w)?' hl':''}">${w}</span>`).join(' ');
+  gsap.to('#statement .w',{opacity:1,stagger:.06,ease:'none',scrollTrigger:{trigger:'#statement',start:'top 78%',end:'bottom 45%',scrub:true}});
+
+  // pipeline horizontal pin
+  const rail=document.getElementById('rail');
+  const dist=()=>rail.scrollWidth-innerWidth+innerWidth*.08;
+  const railTween=gsap.to(rail,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#pipeline',start:'top top',end:()=>'+='+dist(),pin:true,scrub:.6,invalidateOnRefresh:true,
+    onUpdate:s=>gsap.set('#railbar',{scaleX:s.progress})}});
+  gsap.utils.toArray('.stage').forEach(el=>{
+    gsap.from(el,{rotateY:-18,opacity:.25,scale:.92,ease:'none',scrollTrigger:{trigger:el,containerAnimation:railTween,start:'left 95%',end:'left 55%',scrub:true}});
+  });
+
+  // story: idea -> verified, scroll-scrubbed (back and forward), mirrors the workflow diagram
+  (function(){
+    const root=document.getElementById('story');
+    const scenes=gsap.utils.toArray('#story .scene'), caps=gsap.utils.toArray('#story .cap');
+    const dots=gsap.utils.toArray('#sdots button'), N=scenes.length, D=3;
+    root.classList.add('live');
+    gsap.set([...scenes,...caps],{autoAlpha:0});
+    const lab=['run · idea','/shapeup shaping','/shapeup breadboarding · spike','betting table','intake · plan.md','slice S1 · T0','verdict','qa · cut list','ship · retro'];
+    const order=['shaping','betting','intake','plan','build','close','verdict','qa','cut','ship','retro'];
+    const active=[[],['shaping'],['shaping'],['betting'],['intake','plan'],['build','close'],['verdict'],['qa','cut'],['ship','retro']];
+    const hot={3:['reject','betting-intake'],6:['fail','close-verdict','verdict-qa']};
+    const tl=gsap.timeline({defaults:{ease:'power2.out'}});
+    scenes.forEach((sc,i)=>{
+      const t=i*D, kids=sc.children;
+      tl.fromTo(sc,{autoAlpha:0,y:40,scale:.97},{autoAlpha:1,y:0,scale:1,duration:.5},t)
+        .fromTo(caps[i],{autoAlpha:0,x:-30},{autoAlpha:1,x:0,duration:.5},t)
+        .fromTo(kids,{autoAlpha:0,y:16},{autoAlpha:1,y:0,duration:.3,stagger:.2},t+.35);
+      if(i<N-1) tl.to(sc,{autoAlpha:0,y:-30,duration:.4,ease:'power2.in'},t+D-.45)
+                  .to(caps[i],{autoAlpha:0,x:30,duration:.4,ease:'power2.in'},t+D-.45);
+    });
+    tl.fromTo('#story .note',{rotate:-9,scale:.85},{rotate:-2.5,scale:1,duration:.6,ease:'back.out(1.6)'},.1);
+    [2,3,4,5,6,7].forEach(i=>{
+      const el=document.querySelector('[data-s="'+i+'"] .stamp'); if(!el) return;
+      tl.fromTo(el,{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},i*D+1.9);
+    });
+    tl.fromTo('[data-s="5"] .code:first-child .ln',{autoAlpha:0,x:-10},{autoAlpha:1,x:0,duration:.2,stagger:.1},5*D+.6);
+    tl.to({},{duration:.01},N*D-.01);
+    const nds=[...document.querySelectorAll('.dia .nd')], eds=[...document.querySelectorAll('.dia .ed')];
+    const st=ScrollTrigger.create({trigger:root,start:'top top',end:'+='+(innerHeight*N*1.0),pin:true,scrub:.7,animation:tl,invalidateOnRefresh:true,
+      onUpdate:s=>{
+        gsap.set('#sprog',{scaleX:s.progress});
+        const f=s.progress*N, i=Math.min(N-1,Math.floor(f*.9999)), loc=f-i;
+        dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+        document.getElementById('schrome').textContent=lab[i];
+        document.getElementById('sround').textContent=(i===6&&loc>.45)||i>6?'round 2':'round 1';
+        const on=active[i], maxIdx=Math.max(-1,...on.map(x=>order.indexOf(x)));
+        nds.forEach(n=>{ const id=n.dataset.id, k=order.indexOf(id); n.classList.toggle('on',on.includes(id)); n.classList.toggle('done',i>0&&k<maxIdx&&!on.includes(id)); });
+        const h=hot[i]||[]; eds.forEach(e=>{ const id=e.dataset.e; e.classList.toggle('hot',h.includes(id)&&id!=='fail'); e.classList.toggle('hotbad',id==='fail'&&h.includes('fail')); });
+      }});
+    dots.forEach((d,i)=>d.addEventListener('click',()=>{
+      const y=st.start+((i*D+D*.6)/(N*D))*(st.end-st.start);
+      lenis? lenis.scrollTo(y,{duration:1.2}) : window.scrollTo({top:y,behavior:'smooth'});
+    }));
+  })();
+
+  // guarantee cards: scale back as next stacks
+  const cards=gsap.utils.toArray('.card');
+  cards.forEach((c,i)=>{
+    if(i===cards.length-1) return;
+    gsap.to(c,{scale:.93,opacity:.45,ease:'none',scrollTrigger:{trigger:cards[i+1],start:'top 85%',end:'top 20%',scrub:true}});
+  });
+  gsap.from('.guar .intro',{y:50,opacity:0,duration:1,scrollTrigger:{trigger:'.guar .intro',start:'top 85%'}});
+
+  // gates grid
+  gsap.from('#gategrid .g',{y:60,opacity:0,duration:.8,ease:'power3.out',stagger:.08,scrollTrigger:{trigger:'#gategrid',start:'top 85%'}});
+  document.querySelectorAll('.g').forEach(g=>{
+    g.addEventListener('pointermove',e=>{ const r=g.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; gsap.to(g,{rotateY:x*10,rotateX:-y*10,transformPerspective:700,duration:.4}); });
+    g.addEventListener('pointerleave',()=>gsap.to(g,{rotateX:0,rotateY:0,duration:.6}));
+  });
+
+  // counters
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const o={v:0}; gsap.to(o,{v:+el.dataset.count,duration:1.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 90%'},onUpdate:()=>el.textContent=Math.round(o.v)});
+  });
+
+  // magnetic buttons + cursor
+  document.querySelectorAll('[data-magnet]').forEach(b=>{
+    b.addEventListener('pointermove',e=>{ const r=b.getBoundingClientRect(); gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.25,y:(e.clientY-r.top-r.height/2)*.35,duration:.3}); });
+    b.addEventListener('pointerleave',()=>gsap.to(b,{x:0,y:0,duration:.6,ease:'elastic.out(1,.4)'}));
+  });
+  const cur=document.getElementById('cursor');
+  const qx=gsap.quickTo(cur,'x',{duration:.25,ease:'power3'}), qy=gsap.quickTo(cur,'y',{duration:.25,ease:'power3'});
+  addEventListener('pointermove',e=>{ cur.style.opacity=1; qx(e.clientX); qy(e.clientY); },{passive:true});
+  document.querySelectorAll('a,.copy,.stage,.g').forEach(el=>{ el.addEventListener('pointerenter',()=>cur.classList.add('big')); el.addEventListener('pointerleave',()=>cur.classList.remove('big')); });
+}
+addEventListener('load',()=>ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
