@@ -143,6 +143,25 @@ h2{font-size:clamp(34px,5.4vw,76px);font-weight:700}
 .story:not(.live) .sdots,.story:not(.live) .shint{display:none}
 @media(max-width:860px){.story .inner{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding-top:80px;gap:14px}.story .caps{height:170px}.story .cap h3{font-size:30px;margin:8px 0}.sdots{display:none}.story .stagebox{height:56vh}}
 
+
+.story .inner{grid-template-rows:auto 1fr;padding-top:74px}
+.story .dia{grid-column:1/-1}
+.story .dia svg{width:100%;height:clamp(130px,25vh,214px);display:block;color:#5d6078}
+.dia .nd rect{fill:rgba(255,255,255,.03);stroke:rgba(255,255,255,.16);stroke-width:1.2;transition:.4s}
+.dia .nd text{fill:#8b8da1;font:500 12.5px 'JetBrains Mono',monospace;transition:.4s}
+.dia .nd.ph1 rect{stroke:rgba(124,92,255,.55)}.dia .nd.ph2 rect{stroke:rgba(110,231,255,.5)}
+.dia .nd.done rect{stroke:rgba(198,255,61,.35);fill:rgba(198,255,61,.04)}
+.dia .nd.done text{fill:#c6c9da}
+.dia .nd.on rect{stroke:var(--acc);fill:rgba(198,255,61,.16);filter:drop-shadow(0 0 10px rgba(198,255,61,.55))}
+.dia .nd.on text{fill:#fff}
+.dia .ed{fill:none;stroke:currentColor;stroke-width:1.4;transition:.4s}
+.dia .ed.alt{stroke-dasharray:5 5;opacity:.7}
+.dia .ed.hot{stroke:var(--acc);color:var(--acc);opacity:1;stroke-width:2.2}
+.dia .ed.hotbad{stroke:var(--bad);color:var(--bad);opacity:1;stroke-width:2.2}
+.dia .el{fill:#6b6d82;font:500 10.5px 'JetBrains Mono',monospace}
+@media(max-width:860px){.story .dia{display:none}.story .inner{grid-template-rows:auto 1fr;padding-top:70px}}
+@media(min-width:861px){.story .stagebox{height:min(52vh,470px)}.scene{gap:8px;font-size:12.5px}.row2{padding:8px 12px}.story .caps{height:280px}}
+
 /* guarantees */
 .guar{padding:clamp(100px,16vh,200px) 0}
 .guar .intro{margin-bottom:70px;max-width:760px}
@@ -229,8 +248,8 @@ footer small{display:block;margin-top:50px;color:#5d5f73;font:400 12px var(--mon
 
 <div class="marquee" aria-hidden="true">
   <div class="track" id="marquee">
-    <span>Pitch</span><span>Plan Review</span><span>Build</span><span>Round Close</span><span>Verdict</span><span>QA Edge Hunt</span><span>Cut-List Review</span><span>Ship Sign-off</span><span>Retro Ownership</span>
-    <span>Pitch</span><span>Plan Review</span><span>Build</span><span>Round Close</span><span>Verdict</span><span>QA Edge Hunt</span><span>Cut-List Review</span><span>Ship Sign-off</span><span>Retro Ownership</span>
+    <span>Shaping</span><span>Betting</span><span>Intake &amp; Config</span><span>Plan Review</span><span>Build</span><span>Round Close</span><span>Verdict</span><span>QA Edge Hunt</span><span>Cut-List Review</span><span>Ship Sign-off</span><span>Retro Ownership</span>
+    <span>Shaping</span><span>Betting</span><span>Intake &amp; Config</span><span>Plan Review</span><span>Build</span><span>Round Close</span><span>Verdict</span><span>QA Edge Hunt</span><span>Cut-List Review</span><span>Ship Sign-off</span><span>Retro Ownership</span>
   </div>
 </div>
 
@@ -243,18 +262,20 @@ footer small{display:block;margin-top:50px;color:#5d5f73;font:400 12px var(--mon
 <section class="pipe" id="pipeline">
   <div class="head wrap">
     <div class="eyebrow">One workflow</div>
-    <h2>From pitch to ship.</h2>
+    <h2>From idea to ship.</h2>
   </div>
   <div class="rail" id="rail">
-    <article class="stage"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M10 6h18l8 8v24H10z"/><path d="M28 6v8h8M16 22h12M16 28h12"/></svg><div><div class="n">00 · INPUT</div><h3>Pitch</h3><p>A shaped idea, or a plain sentence. Non-English intake is translated and verified before the run opens on it.</p></div><span class="tag">shapeup · intake</span></article>
-    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><rect x="8" y="8" width="28" height="28" rx="6"/><path d="M15 22l5 5 9-11"/></svg><div><div class="n">01 · GATE</div><h3>Plan Review</h3><p>One plan.md: requirements, cases at their edges, flows, slices, risks. A script refuses a plan with an unanswered case.</p></div><span class="tag">plan check</span></article>
-    <article class="stage"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 30l10-10-10-10M22 34h14"/></svg><div><div class="n">02 · WORK</div><h3>Build</h3><p>Each slice gets a write-whitelist. A PreToolUse hook hard-denies any edit outside it. Zero-memory workers, one WorkOrder each.</p></div><span class="tag">task-executor</span></article>
-    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="22" cy="22" r="14"/><path d="M22 13v9l6 4"/></svg><div><div class="n">03 · GATE</div><h3>Round Close</h3><p>“Built” means verify t0 ran its checks and wrote an artifact — exit codes and captured output included.</p></div><span class="tag">T0 artifact</span></article>
-    <article class="stage gate fail"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#ff5c7a" stroke-width="2"><path d="M22 6l16 30H6z"/><path d="M22 18v9M22 31v1"/></svg><div><div class="n">04 · GATE</div><h3>Verdict</h3><p>One skeptical judge grades the running app. FAIL feeds back into the plan and starts round r+1. Absence of evidence is a FAIL.</p></div><span class="tag">spec-evaluator</span></article>
-    <article class="stage"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="20" cy="20" r="11"/><path d="M28 28l10 10"/></svg><div><div class="n">05 · HUNT</div><h3>QA Edge Hunt</h3><p>After PASS, six fixed lenses chase the edges the evaluator did not probe. Findings go to the ledger.</p></div><span class="tag">qa-edge-hunter</span></article>
-    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 12h28M8 22h20M8 32h12"/></svg><div><div class="n">06 · GATE</div><h3>Cut-List Review</h3><p>Must-have census, baseline comparison, cut list and ship verdict — every claim names the file it came from.</p></div><span class="tag">building stop</span></article>
-    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 28l10 8L38 10"/></svg><div><div class="n">07 · SHIP</div><h3>Ship Sign-off</h3><p>The gate agent reads the decision log, decides, and records the answer under its own name.</p></div><span class="tag">gate-agent</span></article>
-    <article class="stage"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 22a14 14 0 1 0 5-11M8 8v8h8"/></svg><div><div class="n">08 · LEARN</div><h3>Retro Ownership</h3><p>Lessons from the kernel's own records, filed as rules on probation. A rule steers craft; it never decides a gate.</p></div><span class="tag">retro</span></article>
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 34L22 8l14 26z"/><path d="M15 26h14"/></svg><div><div class="n">00 · PHASE 1</div><h3>Shaping</h3><p>Set boundaries, find the elements, chase risks and rabbit holes. Output: shaping.md + breadboard.md.</p></div><span class="tag">/shapeup</span></article>
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="22" cy="22" r="14"/><path d="M22 12v10l7 4"/></svg><div><div class="n">01 · PHASE 2</div><h3>Betting</h3><p>The PO decides. A rejected pitch loops back to shaping. Nothing in the harness makes this call.</p></div><span class="tag">PO governance</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><rect x="8" y="8" width="28" height="28" rx="6"/><path d="M15 22l5 5 9-11"/></svg><div><div class="n">02 · GATE</div><h3>Intake &amp; Config</h3><p>Preflight: worker roster on disk, model floor met. A non-English pitch gets a verified English copy first.</p></div><span class="tag">/ship intake</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M10 6h18l8 8v24H10z"/><path d="M28 6v8h8M16 22h12M16 28h12"/></svg><div><div class="n">03 · GATE</div><h3>Plan Review</h3><p>One plan.md: requirements, five kinds of case each, flows, slices, risks. A script refuses a gap.</p></div><span class="tag">plan check</span></article>
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 30l10-10-10-10M22 34h14"/></svg><div><div class="n">04 · WORK</div><h3>Build</h3><p>Each slice gets a write-whitelist; a hook denies any edit outside it. One WorkOrder per worker.</p></div><span class="tag">task-executor</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="22" cy="22" r="14"/><path d="M22 13v9l6 4"/></svg><div><div class="n">05 · GATE</div><h3>Round Close</h3><p>Built means the T0 checks ran and wrote an artifact: exit codes and captured output.</p></div><span class="tag">T0 artifact</span></article>
+    <article class="stage gate fail"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#ff5c7a" stroke-width="2"><path d="M22 6l16 30H6z"/><path d="M22 18v9M22 31v1"/></svg><div><div class="n">06 · GATE</div><h3>Verdict</h3><p>One skeptical judge grades the running app. FAIL feeds back into the plan; absence of evidence is a FAIL.</p></div><span class="tag">spec-evaluator</span></article>
+    <article class="stage "><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><circle cx="20" cy="20" r="11"/><path d="M28 28l10 10"/></svg><div><div class="n">07 · HUNT</div><h3>QA Edge Hunt</h3><p>After the first PASS, six lenses chase what the evaluation did not probe. Findings, never a verdict.</p></div><span class="tag">qa-edge-hunter</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 12h28M8 22h20M8 32h12"/></svg><div><div class="n">08 · GATE</div><h3>Cut-List Review</h3><p>Must-have census against the baseline, then the cut list. Also where an exhausted round budget lands.</p></div><span class="tag">/ship stop</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 28l10 8L38 10"/></svg><div><div class="n">09 · GATE</div><h3>Ship Sign-off</h3><p>Reads the census, the QA record and the models that ran, then ship or hold.</p></div><span class="tag">gate-agent</span></article>
+    <article class="stage gate"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#c6ff3d" stroke-width="2"><path d="M8 22a14 14 0 1 0 5-11M8 8v8h8"/></svg><div><div class="n">10 · GATE</div><h3>Retro Ownership</h3><p>Lessons from the kernel’s own records, filed on probation. A rule steers craft; it never decides a gate.</p></div><span class="tag">/retro</span></article>
   </div>
   <div class="bar"><i id="railbar"></i></div>
 </section>
@@ -262,65 +283,82 @@ footer small{display:block;margin-top:50px;color:#5d5f73;font:400 12px var(--mon
 
 <section class="story" id="story">
   <div class="inner">
+    <div class="dia"><svg viewBox="0 0 1120 214" role="img" aria-label="Workflow diagram: Shaping, Betting, Intake, Plan Review, Build, Round Close, Verdict, QA Edge Hunt, Cut-List Review, Ship Sign-off, Retro Ownership"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="currentColor"/></marker></defs><path class="ed" data-e="shaping-betting" d="M138 62H165" marker-end="url(#ah)"/><path class="ed" data-e="betting-intake" d="M301 62H328" marker-end="url(#ah)"/><path class="ed" data-e="intake-plan" d="M464 62H491" marker-end="url(#ah)"/><path class="ed" data-e="plan-build" d="M627 62H654" marker-end="url(#ah)"/><path class="ed" data-e="build-close" d="M790 62H817" marker-end="url(#ah)"/><path class="ed" data-e="close-verdict" d="M953 62H980" marker-end="url(#ah)"/><path class="ed" data-e="verdict-qa" d="M1048 84V146" marker-end="url(#ah)"/><path class="ed" data-e="qa-cut" d="M980 170H955" marker-end="url(#ah)"/><path class="ed" data-e="cut-ship" d="M817 170H792" marker-end="url(#ah)"/><path class="ed" data-e="ship-retro" d="M654 170H629" marker-end="url(#ah)"/><path class="ed alt" data-e="fail" d="M1048 40V16H559V38" marker-end="url(#ah)"/><path class="ed alt" data-e="reject" d="M233 84V116H70V86" marker-end="url(#ah)"/><path class="ed alt dash" data-e="budget" d="M722 84C722 118 860 112 860 146" marker-end="url(#ah)"/><text class="el" x="800" y="10" text-anchor="middle">FAIL: feedback into the plan</text><text class="el" x="1058" y="122">PASS</text><text class="el" x="150" y="130" text-anchor="middle">reject</text><text class="el" x="314" y="50" text-anchor="middle">bet</text><text class="el" x="750" y="112">round_budget exhausted</text><g class="nd ph1" data-id="shaping"><rect x="2" y="40" width="136" height="44" rx="12"/><text x="70" y="66" text-anchor="middle">Shaping</text></g><g class="nd ph2" data-id="betting"><rect x="165" y="40" width="136" height="44" rx="12"/><text x="233" y="66" text-anchor="middle">Betting · PO</text></g><g class="nd gt" data-id="intake"><rect x="328" y="40" width="136" height="44" rx="12"/><text x="396" y="66" text-anchor="middle">Intake &amp; Config</text></g><g class="nd gt" data-id="plan"><rect x="491" y="40" width="136" height="44" rx="12"/><text x="559" y="66" text-anchor="middle">Plan Review</text></g><g class="nd wk" data-id="build"><rect x="654" y="40" width="136" height="44" rx="12"/><text x="722" y="66" text-anchor="middle">Build round</text></g><g class="nd gt" data-id="close"><rect x="817" y="40" width="136" height="44" rx="12"/><text x="885" y="66" text-anchor="middle">Round Close</text></g><g class="nd gt" data-id="verdict"><rect x="980" y="40" width="136" height="44" rx="12"/><text x="1048" y="66" text-anchor="middle">Verdict</text></g><g class="nd gt" data-id="qa"><rect x="980" y="148" width="136" height="44" rx="12"/><text x="1048" y="174" text-anchor="middle">QA Edge Hunt</text></g><g class="nd gt" data-id="cut"><rect x="817" y="148" width="136" height="44" rx="12"/><text x="885" y="174" text-anchor="middle">Cut-List Review</text></g><g class="nd gt" data-id="ship"><rect x="654" y="148" width="136" height="44" rx="12"/><text x="722" y="174" text-anchor="middle">Ship Sign-off</text></g><g class="nd gt" data-id="retro"><rect x="491" y="148" width="136" height="44" rx="12"/><text x="559" y="174" text-anchor="middle">Retro Ownership</text></g></svg></div>
     <div class="caps">
-      <div class="cap"><div class="n">STEP 1 / 6 · IDEA</div><h3>Just an idea.</h3><p>Vague, unscoped, half a sentence. This is all a run starts from — nothing in it is verified yet.</p></div>
-      <div class="cap"><div class="n">STEP 2 / 6 · PLAN REVIEW</div><h3>Pinned to cases.</h3><p>The idea becomes requirements, each answering happy, boundary and invalid cases. A script refuses the plan if any case is missing.</p></div>
-      <div class="cap"><div class="n">STEP 3 / 6 · BUILD</div><h3>Fenced workers.</h3><p>Each slice is built under a write-whitelist. A write outside it is denied by a hook before it happens.</p></div>
-      <div class="cap"><div class="n">STEP 4 / 6 · T0 EVIDENCE</div><h3>Measured, not claimed.</h3><p>A slice counts as built only when its checks run and write an artifact — exit codes and captured output.</p></div>
-      <div class="cap"><div class="n">STEP 5 / 6 · VERDICT</div><h3>Fail. Fix. Pass.</h3><p>A skeptical judge grades the running app. Round 1 finds a bug at file:line; feedback re-enters the plan; round 2 passes.</p></div>
-      <div class="cap"><div class="n">STEP 6 / 6 · SHIP</div><h3>Verified result.</h3><p>Cut-list reviewed, signed off, lessons filed on probation. Every number below is backed by a file on disk.</p></div>
+      <div class="cap"><div class="n">STEP 1 / 9 · IDEA</div><h3>Just an idea.</h3><p>Vague, unscoped, half a sentence. Nothing in it is shaped, bet on or verified yet.</p></div>
+      <div class="cap"><div class="n">STEP 2 / 9 · PHASE 1 · SHAPING — SET BOUNDARIES</div><h3>Draw the boundaries.</h3><p>/shapeup shaping: a problem frame with an appetite, numbered requirements, the rabbit holes and the no-goes. The PO confirms before any shape is chosen.</p></div>
+      <div class="cap"><div class="n">STEP 3 / 9 · PHASE 1 · SHAPING — ELEMENTS &amp; RISKS</div><h3>Find the elements.</h3><p>/shapeup breadboarding wires places, affordances and slices; /shapeup spike resolves the unknowns. Output: shaping.md + breadboard.md.</p></div>
+      <div class="cap"><div class="n">STEP 4 / 9 · PHASE 2 · BETTING</div><h3>The PO bets.</h3><p>Nothing in the harness makes this call. A rejected pitch goes back to shaping; a bet opens the run.</p></div>
+      <div class="cap"><div class="n">STEP 5 / 9 · INTAKE &amp; CONFIG → PLAN REVIEW</div><h3>One plan, checked by script.</h3><p>/ship preflights the roster and model floor, then writes plan.md: each requirement answers five kinds of case. A plan with a gap is refused.</p></div>
+      <div class="cap"><div class="n">STEP 6 / 9 · BUILD → ROUND CLOSE</div><h3>Fenced, then witnessed.</h3><p>Each slice builds inside its write-whitelist. Round Close needs the T0 checks to have run and left an artifact on disk.</p></div>
+      <div class="cap"><div class="n">STEP 7 / 9 · VERDICT</div><h3>Fail. Feed back. Pass.</h3><p>One skeptical judge grades the running app. A FAIL travels back along case → requirement → slice, into the plan, and the next round fixes it.</p></div>
+      <div class="cap"><div class="n">STEP 8 / 9 · QA EDGE HUNT → CUT-LIST REVIEW</div><h3>Hunt, then cut.</h3><p>After the first PASS, six lenses chase what the evaluation did not probe — findings, never a verdict. The census compares against the baseline, not the ideal.</p></div>
+      <div class="cap"><div class="n">STEP 9 / 9 · SHIP SIGN-OFF → RETRO OWNERSHIP</div><h3>Shipped, with receipts.</h3><p>Sign-off reads the census, the QA record and the models that ran. The retro files lessons on probation. Every number is a file on disk.</p></div>
     </div>
     <div class="stagebox">
       <div class="chrome"><i></i><i></i><i></i><span id="schrome">run · idea</span><b id="sround">round 1</b></div>
-
       <div class="scene" data-s="0">
         <div class="note">“Lorem ipsum dolor sit amet, consectetur adipiscing elit — sed do eiusmod tempor, dark mode?”</div>
-        <div><span class="chip">unscoped</span><span class="chip">no cases</span><span class="chip">unverified</span></div>
+        <div><span class="chip">unshaped</span><span class="chip">no appetite</span><span class="chip">unverified</span></div>
       </div>
-
       <div class="scene" data-s="1">
-        <div class="row2"><span class="k">R1</span>Settings screen has a theme toggle<span class="st">3 cases</span></div>
-        <div class="row2"><span class="k">R2</span>Choice persists across reloads<span class="st">3 cases</span></div>
-        <div class="row2"><span class="k">R3</span>Respects system preference by default<span class="st">3 cases</span></div>
-        <div class="row2 ok"><span class="k">✓</span>happy · boundary · invalid — all answered<span class="st">plan check</span></div>
+        <div class="row2 "><span class="k">S1</span>Problem · night-shift users can’t dim Settings<span class="st">frame</span></div>
+        <div class="row2 "><span class="k">⏱</span>Appetite · about 1 week<span class="st">set</span></div>
+        <div class="row2 "><span class="k">R1</span>Settings has a theme toggle · R2 choice persists<span class="st">R-list</span></div>
+        <div class="row2 "><span class="k">⚠</span>Rabbit holes · per-component theming, auto schedule<span class="st">listed</span></div>
+        <div class="row2 "><span class="k">✗</span>No-goes · email theming<span class="st">out of scope</span></div>
+        <div class="row2 ok"><span class="k">✓</span>R-list + rabbit holes confirmed<span class="st">confirmed</span></div>
+      </div>
+      <div class="scene" data-s="2">
+        <div class="code"><span class="ln"><span class="m">place</span> Settings screen</span><span class="ln"><span class="m">U1</span> theme toggle ──▶ <span class="m">N1</span> setTheme(next)</span><span class="ln"><span class="m">N1</span> ──▶ <span class="m">S1</span> localStorage['theme']</span><span class="ln"><span class="m">slices</span> 1 · fit check: every R mapped</span></div>
+        <div class="row2 ok"><span class="k">🔬</span>Spike · does prefers-color-scheme update live?<span class="st">resolved</span></div>
+        <div class="stamp p">KICKOFF-READY</div>
+        <div class="code"><span class="ln ok">shaping.md + breadboard.md written</span></div>
+      </div>
+      <div class="scene" data-s="3">
+        <div class="row2"><span class="k">📄</span>Pitch · Dark mode for Settings · appetite 1 week<span class="st">shaping.md</span></div>
+        <div class="row2"><span class="k">🧑</span>PO · Betting Table decides<span class="st">your call</span></div>
+        <div class="row2 bad"><span class="k">↩</span>reject<span class="st">back to shaping</span></div>
+        <div class="row2 ok"><span class="k">✓</span>bet<span class="st">open the run</span></div>
+        <div class="stamp p">BET ✓</div>
+      </div>
+      <div class="scene" data-s="4">
+        <div class="row2 ok"><span class="k">⚙</span>Intake &amp; Config · roster on disk · model floor met<span class="st">preflight</span></div>
+        <div class="row2 "><span class="k">REQ-1</span>Settings has a theme toggle<span class="st">5 cases</span></div>
+        <div class="row2 "><span class="k">REQ-2</span>Choice persists across reloads<span class="st">5 cases</span></div>
+        <div><span class="chip">happy</span><span class="chip">boundary</span><span class="chip">invalid</span><span class="chip">state</span><span class="chip">failure</span></div>
+        <div class="row2 "><span class="k">S1</span>slice · may write src/settings/**<span class="st">1 slice</span></div>
         <div class="stamp p">PLAN REVIEW ✓</div>
       </div>
-
-      <div class="scene" data-s="2">
-        <div class="row2"><span class="k">S1</span>substrate: src/settings/**</div>
-        <div class="code"><span class="ln"><span class="m">+</span> export function toggleTheme(next) {</span><span class="ln"><span class="m">+</span>   document.documentElement.dataset.theme = next</span><span class="ln"><span class="m">+</span>   localStorage.setItem('theme', next)</span><span class="ln"><span class="m">+</span> }</span></div>
+      <div class="scene" data-s="5">
+        <div class="code"><span class="ln"><span class="m">+</span> export function setTheme(next) {</span><span class="ln"><span class="m">+</span>   document.documentElement.dataset.theme = next</span><span class="ln"><span class="m">+</span>   localStorage.setItem('theme', next)</span><span class="ln"><span class="m">+</span> }</span></div>
         <div class="row2 bad"><span class="k">✗</span>edit src/billing/invoice.ts<span class="st">DENIED · outside substrate</span></div>
-        <div class="row2 ok"><span class="k">✓</span>edit src/settings/theme.ts<span class="st">permitted</span></div>
+        <div class="row2 ok"><span class="k">t0</span>tsc · npm test · lint<span class="st">exit 0 · exit 0 · exit 0</span></div>
+        <div class="code"><span class="ln">artifact → t0/S1.json · sha256 9f3a…c41e</span></div>
+        <div class="stamp p">ROUND CLOSE ✓</div>
       </div>
-
-      <div class="scene" data-s="3">
-        <div class="row2"><span class="k">t0</span>tsc --noEmit<span class="st ok">exit 0</span></div>
-        <div class="row2"><span class="k">t0</span>npm test -- theme<span class="st ok">exit 0</span></div>
-        <div class="row2"><span class="k">t0</span>lint src/settings<span class="st ok">exit 0</span></div>
-        <div class="code"><span class="ln">artifact → verdicts/S1.t0.json</span><span class="ln">sha256 → 9f3a…c41e · ran: true</span></div>
-        <div class="stamp p">BUILT · WITNESSED</div>
-      </div>
-
-      <div class="scene" data-s="4">
-        <div class="row2 bad"><span class="k">r1</span>R2 persistence · reload loses choice<span class="st">FAIL</span></div>
-        <div class="code"><span class="ln bad">bug  src/settings/theme.ts:14</span><span class="ln">     setItem runs after reload handler</span></div>
-        <div class="row2"><span class="k">↺</span>feedback → plan → round 2<span class="st">rebuild S1</span></div>
-        <div class="row2 ok"><span class="k">r2</span>R1 · R2 · R3 — 9 / 9 cases<span class="st">PASS</span></div>
+      <div class="scene" data-s="6">
+        <div class="row2 bad"><span class="k">r1</span>REQ-2 · state case · reload loses choice<span class="st">FAIL</span></div>
+        <div class="code"><span class="ln bad">bug  src/settings/theme.ts:14</span><span class="ln">     setItem runs after the reload handler</span></div>
+        <div class="row2 "><span class="k">↺</span>FAIL → feedback into the plan → round 2<span class="st">slice S1</span></div>
+        <div class="row2 ok"><span class="k">r2</span>REQ-1 · REQ-2 — 10 / 10 cases<span class="st">PASS</span></div>
         <div class="stamp p">VERDICT · PASS</div>
       </div>
-
-      <div class="scene" data-s="5">
+      <div class="scene" data-s="7">
+        <div class="row2 "><span class="k">QA</span>6 lenses · rapid toggle flickers (repro attached)<span class="st">finding · no verdict</span></div>
+        <div class="row2 "><span class="k">∑</span>Census · findings, ledger, slices out of attempts<span class="st">vs baseline</span></div>
+        <div class="row2 "><span class="k">✂</span>Cut · scheduled auto-switch → next raw idea<span class="st">cut list</span></div>
+        <div class="row2 ok"><span class="k">✓</span>What is green ships<span class="st">ship</span></div>
+        <div class="stamp p">CUT-LIST ✓</div>
+      </div>
+      <div class="scene" data-s="8">
         <div class="big">Dark mode —<br><span style="color:var(--acc)">verified &amp; shipped.</span></div>
-        <div class="receipts">
-          <div><b>9/9</b>cases passed</div>
-          <div><b>2</b>T0 artifacts on disk</div>
-          <div><b>8/8</b>gates crossed</div>
-          <div><b>1</b>lesson · on probation</div>
-        </div>
+        <div class="receipts"><div><b>10/10</b>cases passed</div><div><b>1</b>T0 artifact on disk</div><div><b>8/8</b>gates crossed</div><div><b>1</b>lesson · on probation</div></div>
+        <div class="code"><span class="ln ok">REPORT.md frozen at Ship Sign-off</span></div>
       </div>
       <div class="sprog" id="sprog"></div>
     </div>
-    <div class="sdots" id="sdots"><button aria-label="Step 1"></button><button aria-label="Step 2"></button><button aria-label="Step 3"></button><button aria-label="Step 4"></button><button aria-label="Step 5"></button><button aria-label="Step 6"></button></div>
+    <div class="sdots" id="sdots"><button aria-label="Step 1"></button><button aria-label="Step 2"></button><button aria-label="Step 3"></button><button aria-label="Step 4"></button><button aria-label="Step 5"></button><button aria-label="Step 6"></button><button aria-label="Step 7"></button><button aria-label="Step 8"></button><button aria-label="Step 9"></button></div>
     <div class="shint">↑ SCROLL BACK AND FORWARD TO SCRUB ↓</div>
   </div>
 </section>
@@ -554,40 +592,47 @@ if(!reduce){
     gsap.from(el,{rotateY:-18,opacity:.25,scale:.92,ease:'none',scrollTrigger:{trigger:el,containerAnimation:railTween,start:'left 95%',end:'left 55%',scrub:true}});
   });
 
-  // story: idea -> verified, scroll-scrubbed (back and forward)
+  // story: idea -> verified, scroll-scrubbed (back and forward), mirrors the workflow diagram
   (function(){
     const root=document.getElementById('story');
     const scenes=gsap.utils.toArray('#story .scene'), caps=gsap.utils.toArray('#story .cap');
     const dots=gsap.utils.toArray('#sdots button'), N=scenes.length, D=3;
     root.classList.add('live');
     gsap.set([...scenes,...caps],{autoAlpha:0});
-    const lab=['run · idea','run · plan.md','run · slice S1','run · verify t0','run · verdict','run · shipped'];
+    const lab=['run · idea','/shapeup shaping','/shapeup breadboarding · spike','betting table','intake · plan.md','slice S1 · T0','verdict','qa · cut list','ship · retro'];
+    const order=['shaping','betting','intake','plan','build','close','verdict','qa','cut','ship','retro'];
+    const active=[[],['shaping'],['shaping'],['betting'],['intake','plan'],['build','close'],['verdict'],['qa','cut'],['ship','retro']];
+    const hot={3:['reject','betting-intake'],6:['fail','close-verdict','verdict-qa']};
     const tl=gsap.timeline({defaults:{ease:'power2.out'}});
     scenes.forEach((sc,i)=>{
       const t=i*D, kids=sc.children;
       tl.fromTo(sc,{autoAlpha:0,y:40,scale:.97},{autoAlpha:1,y:0,scale:1,duration:.5},t)
         .fromTo(caps[i],{autoAlpha:0,x:-30},{autoAlpha:1,x:0,duration:.5},t)
-        .fromTo(kids,{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.35,stagger:.22},t+.35);
+        .fromTo(kids,{autoAlpha:0,y:16},{autoAlpha:1,y:0,duration:.3,stagger:.2},t+.35);
       if(i<N-1) tl.to(sc,{autoAlpha:0,y:-30,duration:.4,ease:'power2.in'},t+D-.45)
                   .to(caps[i],{autoAlpha:0,x:30,duration:.4,ease:'power2.in'},t+D-.45);
     });
-    // extra beats
-    tl.fromTo('[data-s="1"] .stamp',{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},1*D+1.6);
-    tl.fromTo('[data-s="3"] .stamp',{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},3*D+1.7);
-    tl.fromTo('[data-s="4"] .stamp',{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},4*D+1.8);
-    tl.fromTo('[data-s="2"] .code .ln',{autoAlpha:0,x:-10},{autoAlpha:1,x:0,duration:.2,stagger:.12},2*D+.6);
     tl.fromTo('#story .note',{rotate:-9,scale:.85},{rotate:-2.5,scale:1,duration:.6,ease:'back.out(1.6)'},.1);
-    tl.set('#sround',{textContent:'round 1'},4*D+.3).set('#sround',{textContent:'round 2'},4*D+1.3).set('#sround',{textContent:'round 1'},4*D-.2);
+    [2,3,4,5,6,7].forEach(i=>{
+      const el=document.querySelector('[data-s="'+i+'"] .stamp'); if(!el) return;
+      tl.fromTo(el,{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)'},i*D+1.9);
+    });
+    tl.fromTo('[data-s="5"] .code:first-child .ln',{autoAlpha:0,x:-10},{autoAlpha:1,x:0,duration:.2,stagger:.1},5*D+.6);
     tl.to({},{duration:.01},N*D-.01);
-    const st=ScrollTrigger.create({trigger:root,start:'top top',end:'+='+(innerHeight*N*1.1),pin:true,scrub:.7,animation:tl,invalidateOnRefresh:true,
+    const nds=[...document.querySelectorAll('.dia .nd')], eds=[...document.querySelectorAll('.dia .ed')];
+    const st=ScrollTrigger.create({trigger:root,start:'top top',end:'+='+(innerHeight*N*1.0),pin:true,scrub:.7,animation:tl,invalidateOnRefresh:true,
       onUpdate:s=>{
         gsap.set('#sprog',{scaleX:s.progress});
-        const i=Math.min(N-1,Math.floor(s.progress*N*.9999));
+        const f=s.progress*N, i=Math.min(N-1,Math.floor(f*.9999)), loc=f-i;
         dots.forEach((d,k)=>d.classList.toggle('on',k===i));
         document.getElementById('schrome').textContent=lab[i];
+        document.getElementById('sround').textContent=(i===6&&loc>.45)||i>6?'round 2':'round 1';
+        const on=active[i], maxIdx=Math.max(-1,...on.map(x=>order.indexOf(x)));
+        nds.forEach(n=>{ const id=n.dataset.id, k=order.indexOf(id); n.classList.toggle('on',on.includes(id)); n.classList.toggle('done',i>0&&k<maxIdx&&!on.includes(id)); });
+        const h=hot[i]||[]; eds.forEach(e=>{ const id=e.dataset.e; e.classList.toggle('hot',h.includes(id)&&id!=='fail'); e.classList.toggle('hotbad',id==='fail'&&h.includes('fail')); });
       }});
     dots.forEach((d,i)=>d.addEventListener('click',()=>{
-      const y=st.start+((i*D+D*.55)/(N*D))*(st.end-st.start);
+      const y=st.start+((i*D+D*.6)/(N*D))*(st.end-st.start);
       lenis? lenis.scrollTo(y,{duration:1.2}) : window.scrollTo({top:y,behavior:'smooth'});
     }));
   })();
