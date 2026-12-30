@@ -21,8 +21,8 @@
       "source": {
         "source": "github",
         "repo": "nguyenvanphituoc/shapeup-sdlc-plugin",
-        "ref": "v8.4.0",
-        "sha": "6eab4f26a503e94faf26f983c5b26e2050bf17a4"
+        "ref": "v8.6.0",
+        "sha": "5b44660efcaffc4ee3148330457ffa12184662de"
       },
       "license": "MIT",
       "description": "Shape Up SDLC harness."
